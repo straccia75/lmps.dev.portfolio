@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
 import type { Category, Media } from "../work/types";
+import { useLang } from "../lib/use-lang";
+import { withLocale } from "../lib/i18n";
 
 export type ProjectCard = {
   slug: string;
@@ -23,6 +25,7 @@ type Tab = { id: Category; label: string; short: string; empty: string };
 /* Work section: one tab per area, projects of the active area in a grid. */
 export function WorkTabs({ tabs, projects }: { tabs: Tab[]; projects: ProjectCard[] }) {
   const [active, setActive] = useState<Category>(tabs[0].id);
+  const { t } = useLang();
 
   // Open the tab requested in the URL (?area=data), e.g. when coming back from a case study.
   // #software and #data also work, for short links in proposals.
@@ -61,7 +64,7 @@ export function WorkTabs({ tabs, projects }: { tabs: Tab[]; projects: ProjectCar
       {/* Tabs */}
       <div
         role="tablist"
-        aria-label="Work areas"
+        aria-label={t.work.areas}
         className="relative grid w-full max-w-xl rounded-full border border-white/10 bg-[#0c0c11]/80 p-1 backdrop-blur-md"
         style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
       >
@@ -127,9 +130,10 @@ export function WorkTabs({ tabs, projects }: { tabs: Tab[]; projects: ProjectCar
 /* wide: the only card in the panel, so the thumbnail sits beside the text on large screens */
 function ProjectCardView({ project, index, wide }: { project: ProjectCard; index: number; wide: boolean }) {
   const thumb = project.thumbnail;
+  const { lang, t } = useLang();
   return (
     <Link
-      href={`/work/${project.slug}`}
+      href={withLocale(lang, `/work/${project.slug}`)}
       style={{ "--delay": `${index * 90}ms` } as React.CSSProperties}
       className={`enter spotlight group grid gap-8 rounded-[1.5rem] border border-white/10 bg-[#0c0c11]/80 p-6 backdrop-blur-xl transition-[border-color,box-shadow,translate] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-sky-400/30 hover:shadow-[0_30px_80px_-30px_rgba(56,189,248,0.35)] sm:p-8 ${
         thumb && wide ? "lg:grid-cols-[1.1fr_0.9fr] lg:items-center" : ""
@@ -185,7 +189,7 @@ function ProjectCardView({ project, index, wide }: { project: ProjectCard; index
             ))}
           </div>
           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-sky-300">
-            Read case study
+            {t.work.read}
             <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
           </span>
         </div>

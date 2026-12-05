@@ -3,26 +3,30 @@ import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import { Effects } from "./effects";
 import { getSiteMode, UPWORK_PROFILE_URL } from "../lib/site-mode";
 import { Header } from "./header";
+import { getLang } from "../lib/lang-server";
+import { getDictionary } from "../lib/dictionary";
 
 /* Stagger helper for .enter / .reveal: delay(120) */
 export function delay(ms: number) {
   return { "--delay": `${ms}ms` } as React.CSSProperties;
 }
 
-const WHATSAPP_URL =
-  "https://wa.me/393332988640?text=Hi%20Luigi,%20I%20visited%20lmps.dev%20and%20I%20would%20like%20to%20talk%20about%20a%20project.";
+const WHATSAPP_NUMBER = "393332988640";
+const whatsappUrl = (text: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
 const EMAIL = "straccia75@gmail.com";
 
 const LINKEDIN_URL = "https://www.linkedin.com/in/luigi-straccia-80858a241";
 
 /* Page frame: background, fixed header, footer. Every page uses this. */
-export function PageShell({ children }: { children: React.ReactNode }) {
+export async function PageShell({ children }: { children: React.ReactNode }) {
+  // The language switcher is not shown on upwork.lmps.dev, which is English only
+  const mode = await getSiteMode();
   return (
     <div className="relative min-h-dvh w-full overflow-x-clip bg-[#07070a] text-zinc-400 font-sans antialiased selection:bg-sky-500/30 selection:text-white">
       <Effects />
       <Backdrop />
-      <Header />
+      <Header showLanguages={mode === "main"} />
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20 lg:px-12">
         <main>{children}</main>
         <Footer />
@@ -84,6 +88,7 @@ function Backdrop() {
 /* The email is shown only on the main site; upwork.lmps.dev keeps contact on Upwork. */
 async function Footer() {
   const mode = await getSiteMode();
+  const t = getDictionary(await getLang());
   return (
     <footer className="mt-12 flex flex-col items-center justify-between gap-2 border-t border-white/5 py-6 text-[11px] tracking-wide text-zinc-600 sm:flex-row">
       <span>© {new Date().getFullYear()} Luigi Straccia</span>
@@ -92,7 +97,7 @@ async function Footer() {
           {EMAIL}
         </a>
       ) : (
-        <span>Software & data engineering</span>
+        <span>{t.footer.tagline}</span>
       )}
     </footer>
   );
@@ -171,11 +176,12 @@ export function SecondaryButton({ href, children, external }: { href: string; ch
 */
 export async function ContactActions({ withLinkedIn = true }: { withLinkedIn?: boolean }) {
   const mode = await getSiteMode();
+  const t = getDictionary(await getLang()).contact;
 
   if (mode === "upwork") {
     return (
       <PrimaryButton href={UPWORK_PROFILE_URL} external>
-        Hire me on Upwork
+        {t.upwork}
         <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
       </PrimaryButton>
     );
@@ -183,13 +189,13 @@ export async function ContactActions({ withLinkedIn = true }: { withLinkedIn?: b
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
-      <PrimaryButton href={WHATSAPP_URL} external>
+      <PrimaryButton href={whatsappUrl(t.whatsappText)} external>
         <MessageCircle className="h-4 w-4" />
-        Message on WhatsApp
+        {t.whatsapp}
       </PrimaryButton>
       <SecondaryButton href={`mailto:${EMAIL}`} external>
         <Mail className="h-4 w-4" />
-        Email
+        {t.email}
       </SecondaryButton>
       {withLinkedIn && (
         <SecondaryButton href={LINKEDIN_URL} external>

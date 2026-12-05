@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Category } from "../work/types";
+import { useLang } from "../lib/use-lang";
 import { PIPELINE_DIAGRAM, PROSPEAK_DIAGRAM, SystemDiagram } from "./hero-system";
 
 /*
@@ -10,16 +11,15 @@ import { PIPELINE_DIAGRAM, PROSPEAK_DIAGRAM, SystemDiagram } from "./hero-system
   pauses the rotation ("hero-area" event from AreaDoors).
 */
 
-const SLIDES: { id: Category; label: string; project: string }[] = [
-  { id: "software", label: "Software & AI", project: "ProSpeak" },
-  { id: "data", label: "Data", project: "Aviation pipeline" },
-];
+const SLIDE_IDS: Category[] = ["software", "data"];
 
 const ROTATE_MS = 7000;
 
 export function HeroShowcase() {
   const [active, setActive] = useState<Category>("software");
   const paused = useRef(false);
+  const { t } = useLang();
+  const slides = SLIDE_IDS.map((id) => ({ id, ...t.showcase[id] }));
 
   // Rotate, unless a door or a tab is being hovered
   useEffect(() => {
@@ -51,7 +51,7 @@ export function HeroShowcase() {
       {/* both diagrams stacked; the active one fades in */}
       <div className="relative grid">
         {[PROSPEAK_DIAGRAM, PIPELINE_DIAGRAM].map((cfg, i) => {
-          const on = SLIDES[i].id === active;
+          const on = slides[i].id === active;
           return (
             <div
               key={cfg.id}
@@ -72,7 +72,7 @@ export function HeroShowcase() {
         onMouseEnter={() => (paused.current = true)}
         onMouseLeave={() => (paused.current = false)}
       >
-        {SLIDES.map((s) => {
+        {slides.map((s) => {
           const on = s.id === active;
           return (
             <button

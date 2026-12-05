@@ -2,27 +2,19 @@
 
 import { ArrowRight } from "lucide-react";
 import type { Category } from "../work/types";
+import { useLang } from "../lib/use-lang";
+import { withLocale } from "../lib/i18n";
 
-const DOORS: { id: Category; label: string; text: string; featured: string }[] = [
-  {
-    id: "software",
-    label: "Business software & AI",
-    text: "CRMs, sales funnels, payments and real-time AI, with Claude connected to live business data.",
-    featured: "ProSpeak",
-  },
-  {
-    id: "data",
-    label: "Data engineering",
-    text: "Streaming pipelines, data lakes and warehouse models that turn raw events into reporting tables.",
-    featured: "Aviation telemetry pipeline",
-  },
-];
+const DOOR_IDS: Category[] = ["software", "data"];
 
 /*
   The two entry points under the hero. Each one opens its tab in the Work
   section. Direct links also work: /?area=data#work
 */
 export function AreaDoors() {
+  const { lang, t } = useLang();
+  const doors = DOOR_IDS.map((id) => ({ id, ...t.doors[id] }));
+
   const open = (e: React.MouseEvent<HTMLAnchorElement>, id: Category) => {
     e.preventDefault();
     const url = new URL(window.location.href);
@@ -39,10 +31,10 @@ export function AreaDoors() {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {DOORS.map((d) => (
+      {doors.map((d) => (
         <a
           key={d.id}
-          href={`/?area=${d.id}#work`}
+          href={withLocale(lang, `/?area=${d.id}#work`)}
           onClick={(e) => open(e, d.id)}
           onMouseEnter={() => hover(d.id)}
           onMouseLeave={() => hover(null)}

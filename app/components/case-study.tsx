@@ -6,11 +6,15 @@ import { CaseStudyNav } from "./case-study-nav";
 import { DIAGRAMS } from "./diagrams";
 import { categoryLabel } from "../work/registry";
 import type { CaseStudy, Media, System } from "../work/types";
+import { getDictionary } from "../lib/dictionary";
+import { withLocale, type Locale } from "../lib/i18n";
 
 /* Reusable case-study layout. Every project page renders this with its own content. */
-export function CaseStudyView({ study }: { study: CaseStudy }) {
+export function CaseStudyView({ study, lang }: { study: CaseStudy; lang: Locale }) {
+  const t = getDictionary(lang).caseStudy;
+  const category = categoryLabel(study.category, lang);
   const numbered = new Map(study.groups.flatMap((g) => g.systems).map((s, i) => [s.id, i + 1]));
-  const backHref = `/?area=${study.category}#work`;
+  const backHref = withLocale(lang, `/?area=${study.category}#work`);
   const hasMedia = Boolean(study.media?.video || study.media?.videos?.length || study.media?.screenshots?.length);
 
   const Diagram = study.architecture.diagram ? DIAGRAMS[study.architecture.diagram] : null;
@@ -19,13 +23,13 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
   const numberedSections = [
     ...(study.flow ? [{ id: "flow", title: study.flow.title }] : []),
     { id: "architecture", title: study.architecture.title },
-    { id: "systems", title: "What I designed and built" },
-    { id: "decisions", title: "Engineering trade-offs" },
+    { id: "systems", title: t.built },
+    { id: "decisions", title: t.tradeoffs },
   ].map((s, i) => ({ ...s, number: String(i + 1).padStart(2, "0") }));
   const num = (id: string) => numberedSections.find((s) => s.id === id)?.number ?? "";
 
   const sections = [
-    ...(hasMedia ? [{ id: "in-action", number: "", title: "See it working" }] : []),
+    ...(hasMedia ? [{ id: "in-action", number: "", title: t.seeIt }] : []),
     ...(study.media?.videos ?? []).map((v) => ({ id: v.id, number: "", title: v.title })),
     ...numberedSections,
   ];
@@ -40,11 +44,11 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
           className="enter mb-10 inline-flex items-center gap-2 text-xs text-zinc-500 transition hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          {categoryLabel(study.category)}
+          {category}
         </Link>
 
         <p style={delay(150)} className="enter mb-3 text-[10px] font-semibold uppercase tracking-[0.26em] text-sky-300/90">
-          Case study · {categoryLabel(study.category)}
+          {t.caseStudy} · {category}
         </p>
         <h1 style={delay(250)} className="enter text-shimmer pb-1 text-4xl font-semibold tracking-tight sm:text-6xl">
           {study.name}
@@ -118,10 +122,10 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
       </section>
 
       {/* Contents: jump to any section or system */}
-      <Section id="contents" label="Contents" title="What you will find here">
+      <Section id="contents" label={t.contents} title={t.contentsTitle}>
         <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-          <nav aria-label="Sections" className="reveal">
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Sections</p>
+          <nav aria-label={t.sections} className="reveal">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">{t.sections}</p>
             <ol className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c11]/80">
               {sections.map((s) => (
                 <li key={s.id}>
@@ -137,8 +141,8 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
             </ol>
           </nav>
 
-          <nav aria-label="Systems" style={delay(120)} className="reveal">
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Systems</p>
+          <nav aria-label={t.systems} style={delay(120)} className="reveal">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">{t.systems}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {study.groups.map((g) => (
                 <div key={g.name} className="rounded-2xl border border-white/10 bg-[#0c0c11]/80 p-4">
@@ -167,7 +171,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
 
       {/* Product in action: demo video and screenshots (only if the project has them) */}
       {hasMedia && study.media && (
-        <Section id="in-action" label="In action" title="See it working">
+        <Section id="in-action" label={t.inAction} title={t.seeIt}>
           <div className="space-y-6">
             {study.media.video && (
               <figure className="reveal">
@@ -229,7 +233,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
 
       {/* Flow (optional) */}
       {study.flow && (
-      <Section id="flow" label={`${num("flow")} · The flow`} title={study.flow.title} intro={study.flow.intro}>
+      <Section id="flow" label={`${num("flow")} · ${t.flow}`} title={study.flow.title} intro={study.flow.intro}>
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {study.flow.steps.map((j, i) => (
             <li
@@ -252,7 +256,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
       )}
 
       {/* Architecture */}
-      <Section id="architecture" label={`${num("architecture")} · Architecture`} title={study.architecture.title}>
+      <Section id="architecture" label={`${num("architecture")} · ${t.architecture}`} title={study.architecture.title}>
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="reveal space-y-4 text-[15px] leading-relaxed">
             {study.architecture.paragraphs.map((p) => (
@@ -277,9 +281,9 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
       {/* Systems */}
       <Section
         id="systems"
-        label={`${num("systems")} · Systems`}
-        title="What I designed and built"
-        intro={study.systemsIntro ?? "Grouped by the part of the business they serve."}
+        label={`${num("systems")} · ${t.systems}`}
+        title={t.built}
+        intro={study.systemsIntro ?? t.groupedDefault}
       >
         <div className="space-y-12">
           {study.groups.map((g) => (
@@ -293,7 +297,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
                 className="reveal divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c11]/80"
               >
                 {g.systems.map((s) => (
-                  <SystemRow key={s.id} system={s} index={numbered.get(s.id) ?? 0} />
+                  <SystemRow key={s.id} system={s} index={numbered.get(s.id) ?? 0} watchDemo={t.watchDemo} />
                 ))}
               </div>
             </div>
@@ -302,7 +306,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
       </Section>
 
       {/* Decisions */}
-      <Section id="decisions" label={`${num("decisions")} · Decisions`} title="Engineering trade-offs">
+      <Section id="decisions" label={`${num("decisions")} · ${t.decisions}`} title={t.tradeoffs}>
         <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c11]/80">
           {study.decisions.map((d) => (
             <div key={d.choice} className="reveal grid gap-1 p-5 sm:grid-cols-[0.9fr_1.1fr] sm:gap-8">
@@ -314,7 +318,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
       </Section>
 
       {/* CTA */}
-      <Section label="Work with me" title={study.cta.title} intro={study.cta.text}>
+      <Section label={t.workWithMe} title={study.cta.title} intro={study.cta.text}>
         <div className="reveal">
           <ContactActions withLinkedIn={false} />
         </div>
@@ -325,7 +329,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
   );
 }
 
-function SystemRow({ system, index }: { system: System; index: number }) {
+function SystemRow({ system, index, watchDemo }: { system: System; index: number; watchDemo: string }) {
   return (
     <details id={system.id} className="group scroll-mt-24">
       <summary className="flex cursor-pointer list-none items-start gap-4 p-5 transition-colors duration-300 hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
@@ -365,7 +369,7 @@ function SystemRow({ system, index }: { system: System; index: number }) {
             href={`#${system.demo}`}
             className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-xs font-medium text-sky-200 transition-colors duration-300 hover:bg-sky-400/20"
           >
-            ▶ Watch the demo
+            ▶ {watchDemo}
           </a>
         </div>
       )}

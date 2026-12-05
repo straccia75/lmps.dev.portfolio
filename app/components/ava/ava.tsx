@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { localeFromPath, stripLocale, withLocale } from "../../lib/i18n";
+import { getDictionary } from "../../lib/dictionary";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { Mic, MicOff, PhoneOff, X } from "lucide-react";
 import { AvatarEngine } from "./engine";
@@ -123,9 +125,14 @@ export function Ava() {
 function AvaPanel() {
   const router = useRouter();
   const pathname = usePathname();
-  const pathRef = useRef(pathname);
+  // Paths are compared without the language prefix ("/it/work/prospeak" -> "/work/prospeak")
+  const pathRef = useRef(stripLocale(pathname));
+  const langRef = useRef(localeFromPath(pathname));
+  const lang = localeFromPath(pathname);
+  const t = getDictionary(lang).ava;
   useEffect(() => {
-    pathRef.current = pathname;
+    pathRef.current = stripLocale(pathname);
+    langRef.current = localeFromPath(pathname);
   }, [pathname]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -178,7 +185,7 @@ function AvaPanel() {
   const goTo = useCallback(
     async (path: string, id: string | null, query = "") => {
       const samePage = pathRef.current === path && !query;
-      if (!samePage) router.push(`${path}${query}${id ? `#${id}` : ""}`, { scroll: !id });
+      if (!samePage) router.push(`${withLocale(langRef.current, path)}${query}${id ? `#${id}` : ""}`, { scroll: !id });
       const el = await waitFor(path, id);
       if (!el) return null;
       if (el instanceof HTMLDetailsElement) el.open = true;
@@ -347,7 +354,7 @@ function AvaPanel() {
       stream.getTracks().forEach((t) => t.stop());
     } catch (e) {
       logError("microphone denied", e);
-      setError("Ava needs microphone access to talk with you.");
+      setError(t.micError);
       return;
     }
     try {
@@ -358,25 +365,34 @@ function AvaPanel() {
       const dynamicVariables = {
         site_mode: window.location.hostname.toLowerCase().startsWith("upwork.") ? "upwork" : "main",
         visitor_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "unknown",
+        // Ava answers in the language of the page (see the "Language" section of her prompt)
+        page_language: langRef.current,
       };
-      log("startSession", { agentId: AGENT_ID, connectionType: "websocket", dynamicVariables });
-      const id = await conversation.startSession({ agentId: AGENT_ID, connectionType: "websocket", dynamicVariables });
+      // ASR and TTS in the page language; the agent's language presets give the first message
+      const overrides = { agent: { language: langRef.current } };
+      log("startSession", { agentId: AGENT_ID, connectionType: "websocket", dynamicVariables, overrides });
+      const id = await conversation.startSession({
+        agentId: AGENT_ID,
+        connectionType: "websocket",
+        dynamicVariables,
+        overrides,
+      });
       log("session started", id);
     } catch (e) {
       logError("startSession failed", e);
-      setError(reasonOf(e) || "Could not connect. Please try again.");
+      setError(reasonOf(e) || t.connectError);
     }
   };
 
   const stop = () => void conversation.endSession();
 
   const status = connecting
-    ? "Connecting…"
+    ? t.connecting
     : connected
       ? conversation.isSpeaking
-        ? "Speaking"
-        : "Listening"
-      : "Ask me about Luigi's work";
+        ? t.speaking
+        : t.listening
+      : t.idle;
 
   return (
     <>
@@ -404,21 +420,21 @@ function AvaPanel() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sky-400" />
               </span>
-              Talk with Ava
+              {t.talk}
             </span>
-            <span className="mt-0.5 block text-[11px] text-zinc-400">Luigi&apos;s AI voice assistant</span>
+            <span className="mt-0.5 block text-[11px] text-zinc-400">{t.hint}</span>
           </button>
         )}
         {open && (
           <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
             <div>
               <p className="text-sm font-medium text-white">Ava</p>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Luigi&apos;s voice assistant</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">{t.subtitle}</p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Minimise"
+              aria-label={t.minimise}
               className="rounded-full p-1.5 text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-white"
             >
               <X className="h-4 w-4" />
@@ -431,7 +447,7 @@ function AvaPanel() {
           type="button"
           onClick={openPanel}
           disabled={open}
-          aria-label={open ? "Ava" : "Talk with Ava, Luigi's voice assistant"}
+          aria-label={open ? "Ava" : t.openAria}
           className={`relative block w-full ${
             open
               ? "h-56 cursor-default"
@@ -457,13 +473,13 @@ function AvaPanel() {
             {error && <p className="mt-2 text-center text-[13px] text-rose-300">{error}</p>}
             {limited && !connected && (
               <div className="mt-3 text-center text-[13px] leading-relaxed text-zinc-300">
-                <p>You&apos;ve reached today&apos;s limit of conversations with Ava. Come back tomorrow, or reach Luigi directly.</p>
+                <p>{t.limit}</p>
                 <a
-                  href="/#contact"
+                  href={withLocale(lang, "/#contact")}
                   onClick={() => setOpen(false)}
                   className="mt-2 inline-block text-sky-300 underline-offset-4 hover:underline"
                 >
-                  Go to contact
+                  {t.goContact}
                 </a>
               </div>
             )}
@@ -474,7 +490,7 @@ function AvaPanel() {
                   <button
                     type="button"
                     onClick={() => conversation.setMuted(!conversation.isMuted)}
-                    aria-label={conversation.isMuted ? "Unmute microphone" : "Mute microphone"}
+                    aria-label={conversation.isMuted ? t.unmute : t.mute}
                     className="rounded-full border border-white/15 bg-white/[0.03] p-3 text-zinc-200 transition-colors hover:border-white/30 hover:text-white"
                   >
                     {conversation.isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -485,7 +501,7 @@ function AvaPanel() {
                     className="inline-flex items-center gap-2 rounded-full bg-rose-500/90 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-rose-500"
                   >
                     <PhoneOff className="h-4 w-4" />
-                    End
+                    {t.end}
                   </button>
                 </>
               ) : (
@@ -495,13 +511,13 @@ function AvaPanel() {
                   className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-zinc-950 shadow-[0_0_40px_rgba(255,255,255,0.12)] transition hover:scale-[1.03]"
                 >
                   <Mic className="h-4 w-4" />
-                  Talk with Ava
+                  {t.talk}
                 </button>
               )}
             </div>
             {!connected && !connecting && (
               <p className="mt-3 text-center text-[11px] leading-relaxed text-zinc-500">
-                Voice conversation, uses your microphone. Ava can open projects on this page while you talk.
+                {t.note}
               </p>
             )}
           </div>
