@@ -81,27 +81,45 @@ const en = {
   },
   ai: {
     label: "How I work with AI",
+    badge: "AI Native",
     title: "AI makes me faster. The decisions stay with me.",
-    intro:
-      "I use AI every day to write and refactor code faster. It is a tool in my hands, not the engineer on the project: I know what every part of my code does and why it is there.",
-    items: [
-      {
-        title: "I understand every line",
-        text: "AI drafts code; I review every change before it goes in. I can explain any part of my projects: why a table is modelled that way, how a payment webhook is verified, what happens to a request from the browser to the database.",
-      },
-      {
-        title: "Security is not delegated",
-        text: "Authentication, permissions, secrets, payment flows and personal data are designed and checked by me. AI can suggest an approach; I decide whether it is safe enough to ship.",
-      },
-      {
-        title: "I own the commits",
-        text: "AI tools do not commit or deploy. I decide what goes into the repository, write the commits and release to production myself, so I always know what is running and why.",
-      },
-      {
-        title: "Built before it was easy",
-        text: "I started ProSpeak with Gemini, when AI coding tools were far less reliable than they are now. Getting real-time voice AI, Stripe billing and a sales CRM into production meant debugging and rewriting until I understood every piece. Today I work with Claude, and the architecture is still mine.",
-      },
-    ],
+    intro: "Generative AI is part of how I work every day and part of the products I build. I use it where it does a real job, and I know what every part of my code does and why it is there.",
+    efficient: {
+      title: "Efficient",
+      items: [
+        {
+          title: "Faster to production",
+          text: "I use AI every day to write and refactor code. Working as the only engineer, I took ProSpeak to production in 8 weeks, with its CRM, Stripe billing and real-time voice.",
+        },
+        {
+          title: "Useful inside the product",
+          text: "Voice simulations for students, a report on every trial lesson for the sales team, and a connector that lets Claude answer questions from live sales data.",
+        },
+        {
+          title: "Measured cost",
+          text: "AI usage is metered on the server, so the cost of each session is known, controlled and billable.",
+        },
+      ],
+    },
+    responsible: {
+      title: "Responsible",
+      items: [
+        {
+          title: "I understand every line",
+          text: "AI drafts code; I review every change before it goes in. I can explain any part of my projects, from how a table is modelled to how a payment webhook is verified.",
+        },
+        {
+          title: "Security is not delegated",
+          text: "Authentication, permissions, secrets, payment flows and personal data are designed and checked by me. When Claude reads business data, its access is read-only and every call is audited.",
+        },
+        {
+          title: "I own the commits",
+          text: "AI tools do not commit or deploy. I write the commits and release to production myself, so I always know what is running and why.",
+        },
+      ],
+    },
+    story: "I started ProSpeak with Gemini, when AI coding tools were far less reliable than they are now, and debugged and rewrote until I understood every piece. Today I work with Claude, and the architecture is still mine.",
+    demo: "See Claude working with live data",
   },
   contactSection: {
     label: "Contact",
@@ -231,27 +249,45 @@ const it: Dictionary = {
   },
   ai: {
     label: "Come lavoro con l'IA",
+    badge: "AI Native",
     title: "L'IA mi rende più veloce. Le decisioni restano mie.",
-    intro:
-      "Uso l'IA ogni giorno per scrivere e riorganizzare il codice più velocemente. È uno strumento nelle mie mani, non lo sviluppatore del progetto: so cosa fa ogni parte del mio codice e perché è lì.",
-    items: [
-      {
-        title: "Capisco ogni riga",
-        text: "L'IA scrive una prima bozza; io rivedo ogni modifica prima che entri nel progetto. So spiegare qualsiasi parte dei miei progetti: perché una tabella è modellata in un certo modo, come viene verificato un webhook di pagamento, cosa succede a una richiesta dal browser al database.",
-      },
-      {
-        title: "La sicurezza non si delega",
-        text: "Autenticazione, permessi, segreti, flussi di pagamento e dati personali li progetto e li verifico io. L'IA può suggerire un approccio; sono io a decidere se è abbastanza sicuro da andare in produzione.",
-      },
-      {
-        title: "I commit sono miei",
-        text: "Gli strumenti di IA non fanno commit né deploy. Decido io cosa entra nel repository, scrivo i commit e rilascio in produzione personalmente, così so sempre cosa è in esecuzione e perché.",
-      },
-      {
-        title: "Costruito quando non era facile",
-        text: "Ho iniziato ProSpeak con Gemini, quando gli strumenti di IA per il codice erano molto meno affidabili di oggi. Portare in produzione IA vocale in tempo reale, pagamenti con Stripe e un CRM commerciale ha significato correggere e riscrivere finché non ho capito ogni pezzo. Oggi lavoro con Claude, e l'architettura resta mia.",
-      },
-    ],
+    intro: "L'IA generativa fa parte del mio lavoro quotidiano e dei prodotti che sviluppo. La uso dove svolge un compito concreto, e so cosa fa ogni parte del mio codice e perché è lì.",
+    efficient: {
+      title: "Efficiente",
+      items: [
+        {
+          title: "In produzione più in fretta",
+          text: "Uso l'IA ogni giorno per scrivere e riorganizzare il codice. Come unico sviluppatore ho portato ProSpeak in produzione in 8 settimane, con CRM, pagamenti Stripe e voce in tempo reale.",
+        },
+        {
+          title: "Utile dentro il prodotto",
+          text: "Simulazioni vocali per gli studenti, un report su ogni lezione di prova per il team commerciale e un connettore che permette a Claude di rispondere usando i dati di vendita reali.",
+        },
+        {
+          title: "Costi misurati",
+          text: "I consumi dell'IA sono misurati sul server, quindi il costo di ogni sessione è noto, sotto controllo e fatturabile.",
+        },
+      ],
+    },
+    responsible: {
+      title: "Responsabile",
+      items: [
+        {
+          title: "Capisco ogni riga",
+          text: "L'IA scrive una prima bozza; io rivedo ogni modifica prima che entri nel progetto. So spiegare qualsiasi parte dei miei progetti, da come è modellata una tabella a come viene verificato un webhook di pagamento.",
+        },
+        {
+          title: "La sicurezza non si delega",
+          text: "Autenticazione, permessi, segreti, flussi di pagamento e dati personali li progetto e li verifico io. Quando Claude legge i dati aziendali, l'accesso è in sola lettura e ogni chiamata viene registrata.",
+        },
+        {
+          title: "I commit sono miei",
+          text: "Gli strumenti di IA non fanno commit né deploy. Scrivo io i commit e rilascio in produzione personalmente, così so sempre cosa è in esecuzione e perché.",
+        },
+      ],
+    },
+    story: "Ho iniziato ProSpeak con Gemini, quando gli strumenti di IA per il codice erano molto meno affidabili di oggi, e ho corretto e riscritto finché non ho capito ogni pezzo. Oggi lavoro con Claude, e l'architettura resta mia.",
+    demo: "Guarda Claude al lavoro con dati reali",
   },
   contactSection: {
     label: "Contatti",
@@ -379,27 +415,45 @@ const es: Dictionary = {
   },
   ai: {
     label: "Cómo trabajo con IA",
+    badge: "AI Native",
     title: "La IA me hace más rápido. Las decisiones siguen siendo mías.",
-    intro:
-      "Uso IA todos los días para escribir y refactorizar código más rápido. Es una herramienta en mis manos, no el ingeniero del proyecto: sé qué hace cada parte de mi código y por qué está ahí.",
-    items: [
-      {
-        title: "Entiendo cada línea",
-        text: "La IA escribe un primer borrador; yo reviso cada cambio antes de que entre. Puedo explicar cualquier parte de mis proyectos: por qué una tabla está modelada así, cómo se verifica un webhook de pago, qué le pasa a una petición desde el navegador hasta la base de datos.",
-      },
-      {
-        title: "La seguridad no se delega",
-        text: "La autenticación, los permisos, los secretos, los flujos de pago y los datos personales los diseño y los reviso yo. La IA puede sugerir un enfoque; yo decido si es lo bastante seguro para producción.",
-      },
-      {
-        title: "Los commits son míos",
-        text: "Las herramientas de IA no hacen commits ni despliegues. Yo decido qué entra al repositorio, escribo los commits y publico en producción, así siempre sé qué está corriendo y por qué.",
-      },
-      {
-        title: "Construido cuando no era fácil",
-        text: "Empecé ProSpeak con Gemini, cuando las herramientas de IA para programar eran mucho menos fiables que hoy. Llevar a producción IA de voz en tiempo real, cobros con Stripe y un CRM de ventas significó depurar y reescribir hasta entender cada pieza. Hoy trabajo con Claude, y la arquitectura sigue siendo mía.",
-      },
-    ],
+    intro: "La IA generativa es parte de mi trabajo diario y de los productos que construyo. La uso donde cumple una función concreta, y sé qué hace cada parte de mi código y por qué está ahí.",
+    efficient: {
+      title: "Eficiente",
+      items: [
+        {
+          title: "Más rápido a producción",
+          text: "Uso IA todos los días para escribir y refactorizar código. Como único ingeniero llevé ProSpeak a producción en 8 semanas, con CRM, cobros con Stripe y voz en tiempo real.",
+        },
+        {
+          title: "Útil dentro del producto",
+          text: "Simulaciones de voz para los estudiantes, un informe de cada clase de prueba para el equipo de ventas y un conector que permite a Claude responder con datos de ventas reales.",
+        },
+        {
+          title: "Costo medido",
+          text: "El consumo de IA se mide en el servidor, así que el costo de cada sesión se conoce, se controla y se puede facturar.",
+        },
+      ],
+    },
+    responsible: {
+      title: "Responsable",
+      items: [
+        {
+          title: "Entiendo cada línea",
+          text: "La IA escribe un primer borrador; yo reviso cada cambio antes de que entre. Puedo explicar cualquier parte de mis proyectos, desde cómo está modelada una tabla hasta cómo se verifica un webhook de pago.",
+        },
+        {
+          title: "La seguridad no se delega",
+          text: "La autenticación, los permisos, los secretos, los flujos de pago y los datos personales los diseño y los reviso yo. Cuando Claude lee datos del negocio, su acceso es de solo lectura y cada llamada queda registrada.",
+        },
+        {
+          title: "Los commits son míos",
+          text: "Las herramientas de IA no hacen commits ni despliegues. Yo escribo los commits y publico en producción, así siempre sé qué está corriendo y por qué.",
+        },
+      ],
+    },
+    story: "Empecé ProSpeak con Gemini, cuando las herramientas de IA para programar eran mucho menos fiables que hoy, y depuré y reescribí hasta entender cada pieza. Hoy trabajo con Claude, y la arquitectura sigue siendo mía.",
+    demo: "Mira a Claude trabajar con datos reales",
   },
   contactSection: {
     label: "Contacto",

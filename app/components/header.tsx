@@ -22,8 +22,8 @@ export function Header({ showLanguages = true }: { showLanguages?: boolean }) {
 
   const nav = [
     { href: "/#work", label: t.nav.work },
-    { href: "/#about", label: t.nav.about },
     { href: "/#ai", label: t.nav.ai },
+    { href: "/#about", label: t.nav.about },
     { href: "/#contact", label: t.nav.contact },
   ];
 

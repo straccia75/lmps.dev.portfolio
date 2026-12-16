@@ -1,4 +1,5 @@
 import { ContactActions, delay, PageShell, Section } from "@/app/components/site";
+import { AiNative } from "@/app/components/ai-native";
 import { AreaDoors } from "@/app/components/area-doors";
 import { getSiteMode } from "@/app/lib/site-mode";
 import { WorkTabs } from "@/app/components/work-tabs";
@@ -78,7 +79,10 @@ export default async function Home({ params }: Props) {
         </div>
       </Section>
 
-      {/* 3. About */}
+      {/* 3. Highlighted: how I use generative AI */}
+      <AiNative lang={lang} t={t.ai} />
+
+      {/* 4. About */}
       <Section id="about" label={t.about.label} title={t.about.title}>
         <div className="grid gap-10 md:grid-cols-[1.3fr_0.7fr]">
           <div className="reveal space-y-4 text-[15px] leading-relaxed">
@@ -99,22 +103,6 @@ export default async function Home({ params }: Props) {
               </div>
             ))}
           </dl>
-        </div>
-      </Section>
-
-      {/* 4. How I work with AI */}
-      <Section id="ai" label={t.ai.label} title={t.ai.title} intro={t.ai.intro}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {t.ai.items.map((item, i) => (
-            <div
-              key={item.title}
-              style={delay(100 + i * 100)}
-              className="reveal rounded-xl border border-white/10 bg-white/[0.03] p-6"
-            >
-              <h3 className="text-base font-semibold text-white">{item.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">{item.text}</p>
-            </div>
-          ))}
         </div>
       </Section>
 
