@@ -6,33 +6,33 @@ import { aviationPipeline as en } from "./content";
 export const aviationPipelineIt: CaseStudy = {
   ...en,
   name: "Pipeline di telemetria aeronautica",
-  tagline: "Pipeline in streaming da un'API in tempo reale a uno schema a stella testato in BigQuery.",
+  tagline: "Dati di volo in tempo reale, raccolti ogni 15 minuti ed elaborati ogni giorno in uno schema a stella testato in BigQuery.",
   summary:
-    "La pipeline raccoglie la posizione in tempo reale di ogni aeromobile segnalato da OpenSky Network, la trasmette in streaming con Kafka e Spark in un data lake e la modella in BigQuery con dbt. Il risultato è un insieme di tabelle testate per la reportistica: un catalogo degli aeromobili, metriche giornaliere per aeromobile e un elenco dei voli fuori dai normali limiti dell'aviazione civile. Lo stesso schema si adatta a qualsiasi azienda che segue beni in movimento, come flotte di consegna, veicoli o sensori sul campo.",
+    "Ogni 15 minuti la pipeline raccoglie la posizione in tempo reale di ogni aeromobile segnalato da OpenSky Network e la salva tramite Kafka e Spark. Una volta al giorno Airflow carica la giornata chiusa in un data lake nel cloud e ricostruisce i modelli di BigQuery con dbt. I dati di origine sono in tempo reale; l'elaborazione è un batch giornaliero, ciò che serve per report giornalieri. Il risultato è un insieme di tabelle testate per la reportistica: un catalogo degli aeromobili, metriche giornaliere per aeromobile e un elenco dei voli fuori dai normali limiti dell'aviazione civile. Lo stesso schema si adatta a qualsiasi azienda che segue beni in movimento, come flotte di consegna, veicoli o sensori sul campo.",
 
   links: [{ label: "Vedi il codice su GitHub", href: en.links![0].href }],
 
   card: {
     kicker: "Data engineering · Progetto personale",
-    blurb: "Posizioni degli aeromobili in tempo reale, trasmesse in un data lake nel cloud e modellate in tabelle testate per la reportistica.",
+    blurb: "Posizioni degli aeromobili in tempo reale, raccolte ogni 15 minuti ed elaborate ogni giorno in tabelle testate per la reportistica.",
     points: [
-      "Streaming con Kafka e Spark verso un livello Bronze partizionato",
-      "Modello Silver incrementale in BigQuery con dbt",
-      "Schema a stella nel livello Gold con rilevamento delle anomalie",
+      "Ingestione con Kafka e Spark verso un livello Bronze partizionato",
+      "Batch giornaliero orchestrato con Airflow: caricamento nel cloud, poi dbt",
+      "Silver incrementale e Gold a stella in BigQuery, con rilevamento delle anomalie",
       "19 test di qualità dei dati, tra cui il controllo dell'altitudine degli aeroporti",
     ],
-    skills: ["Streaming", "Modellazione dei dati", "Qualità dei dati"],
+    skills: ["Orchestrazione", "Modellazione dei dati", "Qualità dei dati"],
     tags: en.card.tags,
   },
 
   meta: [
     { label: "Ruolo", value: "Unico sviluppatore" },
-    { label: "Ambito", value: "Ingestione, streaming, data lake, modellazione del data warehouse, qualità dei dati" },
+    { label: "Ambito", value: "Ingestione, data lake, orchestrazione, modellazione del data warehouse, qualità dei dati" },
     { label: "Stato", value: "Funzionante dall'inizio alla fine, dashboard in sviluppo" },
   ],
 
   facts: [
-    { value: "3", label: "livelli: Bronze, Silver, Gold" },
+    { value: "02:00", label: "batch giornaliero, orchestrato con Airflow" },
     { value: "19", label: "test di qualità dei dati in dbt" },
     { value: "5.282", label: "aeroporti usati per validare le letture a terra" },
     { value: "15 min", label: "intervallo di interrogazione, entro la quota gratuita dell'API" },
@@ -40,25 +40,26 @@ export const aviationPipelineIt: CaseStudy = {
 
   architecture: {
     ...en.architecture,
-    title: "Da un'API in tempo reale a tabelle testate",
+    title: "Da un'API con dati in tempo reale a tabelle testate",
     paragraphs: [
-      "La parte di streaming gira in locale con Docker. Un producer in Python interroga l'API di OpenSky e pubblica un evento per aeromobile su un topic Redpanda. Spark Structured Streaming legge il topic e scrive il payload grezzo in Parquet, partizionato per data, con un checkpoint che garantisce che i riavvii non perdano né duplichino eventi.",
-      "I file Bronze vengono sincronizzati su Google Cloud Storage mantenendo le partizioni per data, e BigQuery li legge da lì. Da quel punto in poi è tutto SQL gestito da dbt: Silver interpreta e tipizza il JSON grezzo, Gold lo trasforma in uno schema a stella per la reportistica.",
+      "L'ingestione gira in locale. Ogni 15 minuti un producer in Python interroga l'API di OpenSky e pubblica un evento per aeromobile su un topic Redpanda in Docker. Spark Structured Streaming legge il topic e scrive il payload grezzo in Parquet, partizionato per data, con un checkpoint che garantisce che i riavvii non perdano né duplichino eventi.",
+      "Il resto è un batch giornaliero. Alle 02:00 Airflow carica su Google Cloud Storage le giornate già chiuse, mantenendo le partizioni per data, e BigQuery le legge da lì. Se il caricamento riesce, Airflow esegue dbt. Da quel punto in poi è tutto SQL gestito da dbt: Silver interpreta e tipizza il JSON grezzo, Gold lo trasforma in uno schema a stella per la reportistica.",
       "Ogni build di dbt esegue anche i test di qualità dei dati, così un lotto difettoso emerge prima che qualcuno legga un report basato su di esso.",
     ],
     stack: [
       { group: "Ingestione", items: en.architecture.stack[0].items },
       { group: "Streaming", items: en.architecture.stack[1].items },
+      { group: "Orchestrazione", items: en.architecture.stack[2].items },
       { group: "Archiviazione", items: ["Parquet", "Partizionamento Hive", "Google Cloud Storage"] },
-      { group: "Data warehouse", items: en.architecture.stack[3].items },
+      { group: "Data warehouse", items: en.architecture.stack[4].items },
     ],
   },
 
   systemsIntro: "Raggruppati per fase della pipeline.",
   groups: [
     {
-      name: "Ingestione e streaming",
-      description: "Portare gli eventi grezzi nel data lake senza perderne nessuno.",
+      name: "Ingestione e orchestrazione",
+      description: "Portare gli eventi grezzi nel data lake senza perderne nessuno ed eseguire il batch giornaliero.",
       systems: [
         {
           id: "producer",
@@ -87,7 +88,19 @@ export const aviationPipelineIt: CaseStudy = {
           intro: "Carica il livello Bronze su Google Cloud Storage.",
           points: [
             "Mantiene la struttura delle partizioni per data, così BigQuery e Spark possono saltare i giorni che non servono.",
-            "Idempotente: i file già presenti nel bucket vengono saltati, quindi il job può girare con qualsiasi pianificazione.",
+            "Carica solo giornate chiuse. La partizione di oggi aspetta il giorno dopo, perché Spark potrebbe ancora scriverci.",
+            "Idempotente: i file già presenti nel bucket vengono saltati, quindi il job si può ripetere senza rischi.",
+          ],
+        },
+        {
+          id: "orchestration",
+          title: "Orchestrazione giornaliera con Airflow",
+          intro: "Un DAG esegue il batch ogni giorno alle 02:00: prima il caricamento, poi dbt.",
+          points: [
+            "dbt parte solo se il caricamento riesce, così i modelli non vengono mai ricostruiti su un caricamento incompleto.",
+            "Ogni task viene ritentato due volte, a cinque minuti di distanza, e può essere attiva una sola esecuzione alla volta.",
+            "Se manca la cartella Bronze, il caricamento fallisce di proposito, così il problema emerge in Airflow invece di passare per un'esecuzione vuota.",
+            "Airflow gira in Docker, con dbt in un ambiente virtuale separato per evitare conflitti tra le dipendenze.",
           ],
         },
       ],
@@ -166,6 +179,10 @@ export const aviationPipelineIt: CaseStudy = {
   ],
 
   decisions: [
+    {
+      choice: "Batch giornaliero invece dell'elaborazione in tempo reale",
+      why: "I report sono metriche giornaliere. Caricare ogni giornata una volta chiusa dà lo stesso risultato con meno componenti da gestire e costi più bassi.",
+    },
     {
       choice: "JSON grezzo in Bronze invece di interpretarlo in ingestione",
       why: "La sorgente può cambiare formato senza rompere lo stream, e ogni giorno può essere rielaborato dai dati originali.",

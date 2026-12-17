@@ -34,6 +34,7 @@ const SECTION_WORDS: Record<string, string> = {
   producer: "API",
   bronze: "SPARK",
   "lake-sync": "GCS",
+  orchestration: "AIRFLOW",
   silver: "dbt",
   gold: "BIGQUERY",
   anomalies: "ANOMALIES",

@@ -3,7 +3,7 @@
   - ProSpeak: leads flow from the landing page to a certified student; the admin
     site collects the data and Claude queries it through a custom MCP connector.
   - Aviation pipeline: events flow from the OpenSky API to the Gold layer;
-    dbt tests check the warehouse.
+    Airflow runs the daily batch and dbt tests check the warehouse.
   Pure SVG + CSS/SMIL animation, no JavaScript. HeroShowcase alternates them.
 */
 
@@ -56,19 +56,22 @@ export const PROSPEAK_DIAGRAM: DiagramConfig = {
 export const PIPELINE_DIAGRAM: DiagramConfig = {
   id: "dp",
   title: "opensky / pipeline",
-  status: "Streaming",
-  label: "Aviation data pipeline: OpenSky API, Redpanda, Spark Streaming, Bronze layer, Cloud Storage, Silver and Gold in BigQuery. dbt data quality tests check the warehouse.",
+  status: "Daily batch",
+  label: "Aviation data pipeline: OpenSky API, Redpanda, Spark Streaming, Bronze layer, Cloud Storage, Silver and Gold in BigQuery. Airflow runs the daily upload and dbt build, and dbt data quality tests check the warehouse.",
   nodes: [
-    { x: 110, y: 62, title: "OpenSky API", tag: "Live positions" },
+    { x: 110, y: 62, title: "OpenSky API", tag: "Every 15 min" },
     { x: 410, y: 62, title: "Redpanda", tag: "Kafka topic" },
     { x: 410, y: 190, title: "Spark Streaming", tag: "Checkpointed" },
     { x: 110, y: 190, title: "Bronze", tag: "Parquet by date" },
     { x: 110, y: 318, title: "Cloud Storage", tag: "Data lake" },
+    { x: 260, y: 254, title: "Airflow", tag: "Daily at 02:00", kind: "ai" },
     { x: 410, y: 318, title: "Silver", tag: "Incremental dbt" },
     { x: 410, y: 456, title: "Gold", tag: "Star schema" },
     { x: 110, y: 456, title: "Quality tests", tag: "19 dbt tests", kind: "quality" },
   ],
   path: "M110 62 H390 Q410 62 410 82 V170 Q410 190 390 190 H130 Q110 190 110 210 V298 Q110 318 130 318 H390 Q410 318 410 338 V456",
+  // Airflow triggers the upload to Cloud Storage, then dbt
+  feed: "M188 254 H110 M260 280 V318",
   link: { d: "M182 456 H338", label: "CHECKS", kind: "quality", textX: 260, textY: 446 },
   metrics: [
     ["3", "medallion layers"],

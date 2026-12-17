@@ -33,7 +33,7 @@ const en = {
     titleA: "I build business software, data pipelines",
     titleB: "and the AI that connects them.",
     intro:
-      "CRMs, sales funnels and streaming data platforms, with custom MCP connectors that let Claude work directly with your business data. Designed around how the business works and built end to end.",
+      "CRMs, sales funnels and data platforms, with custom MCP connectors that let Claude work directly with your business data. Designed around how the business works and built end to end.",
     other: "Or tell me about your project",
   },
   doors: {
@@ -44,7 +44,7 @@ const en = {
     },
     data: {
       label: "Data engineering",
-      text: "Streaming pipelines, data lakes and warehouse models that turn raw events into reporting tables.",
+      text: "Data pipelines, data lakes and warehouse models that turn raw events into reporting tables.",
       featured: "Aviation telemetry pipeline",
     },
   },
@@ -201,7 +201,7 @@ const it: Dictionary = {
     titleA: "Sviluppo software aziendale, pipeline di dati",
     titleB: "e l'IA che li collega.",
     intro:
-      "CRM, funnel di vendita e piattaforme di dati in streaming, con connettori MCP personalizzati che permettono a Claude di lavorare direttamente con i dati della tua azienda. Progettati attorno a come funziona il business e sviluppati dall'inizio alla fine.",
+      "CRM, funnel di vendita e piattaforme di dati, con connettori MCP personalizzati che permettono a Claude di lavorare direttamente con i dati della tua azienda. Progettati attorno a come funziona il business e sviluppati dall'inizio alla fine.",
     other: "Oppure raccontami il tuo progetto",
   },
   doors: {
@@ -212,7 +212,7 @@ const it: Dictionary = {
     },
     data: {
       label: "Data engineering",
-      text: "Pipeline in streaming, data lake e modelli di data warehouse che trasformano eventi grezzi in tabelle per la reportistica.",
+      text: "Pipeline di dati, data lake e modelli di data warehouse che trasformano eventi grezzi in tabelle per la reportistica.",
       featured: "Pipeline di telemetria aeronautica",
     },
   },
@@ -367,7 +367,7 @@ const es: Dictionary = {
     titleA: "Construyo software de negocio, pipelines de datos",
     titleB: "y la IA que los conecta.",
     intro:
-      "CRMs, embudos de venta y plataformas de datos en streaming, con conectores MCP a medida que permiten a Claude trabajar directamente con los datos de tu negocio. Diseñados según cómo funciona el negocio y construidos de principio a fin.",
+      "CRMs, embudos de venta y plataformas de datos, con conectores MCP a medida que permiten a Claude trabajar directamente con los datos de tu negocio. Diseñados según cómo funciona el negocio y construidos de principio a fin.",
     other: "O cuéntame tu proyecto",
   },
   doors: {
@@ -378,7 +378,7 @@ const es: Dictionary = {
     },
     data: {
       label: "Ingeniería de datos",
-      text: "Pipelines en streaming, data lakes y modelos de data warehouse que convierten eventos en bruto en tablas para reportes.",
+      text: "Pipelines de datos, data lakes y modelos de data warehouse que convierten eventos en bruto en tablas para reportes.",
       featured: "Pipeline de telemetría aérea",
     },
   },

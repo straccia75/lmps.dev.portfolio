@@ -6,33 +6,33 @@ export const aviationPipeline: CaseStudy = {
   slug: "aviation-pipeline",
   category: "data",
   name: "Aviation Telemetry Pipeline",
-  tagline: "Streaming pipeline from a live API to a tested star schema in BigQuery.",
+  tagline: "Live flight data, collected every 15 minutes and processed daily into a tested star schema in BigQuery.",
   summary:
-    "The pipeline collects the live position of every aircraft reported by the OpenSky Network, streams it through Kafka and Spark into a data lake, and models it in BigQuery with dbt. The output is a set of tested tables for reporting: an aircraft catalogue, daily metrics per aircraft and a list of flights flying outside normal civil limits. The same pattern fits any business that tracks moving assets, such as delivery fleets, vehicles or field sensors.",
+    "Every 15 minutes the pipeline collects the live position of every aircraft reported by the OpenSky Network and stores it through Kafka and Spark. Once a day, Airflow uploads the closed day to a cloud data lake and rebuilds the BigQuery models with dbt. The source data is live; the processing is a daily batch, which is what daily reports need. The output is a set of tested tables for reporting: an aircraft catalogue, daily metrics per aircraft and a list of flights flying outside normal civil limits. The same pattern fits any business that tracks moving assets, such as delivery fleets, vehicles or field sensors.",
 
   links: [{ label: "View the code on GitHub", href: "https://github.com/straccia75/data-engineering" }],
 
   card: {
     kicker: "Data engineering · Personal project",
-    blurb: "Live aircraft positions, streamed into a cloud data lake and modelled into tested reporting tables.",
+    blurb: "Live aircraft positions, collected every 15 minutes and processed daily into tested reporting tables.",
     points: [
-      "Kafka and Spark streaming into a partitioned Bronze layer",
-      "Incremental Silver model in BigQuery with dbt",
-      "Star schema in Gold with anomaly detection",
+      "Kafka and Spark ingestion into a partitioned Bronze layer",
+      "Daily batch orchestrated with Airflow: cloud upload, then dbt",
+      "Incremental Silver and star-schema Gold in BigQuery, with anomaly detection",
       "19 data quality tests, including airport elevation checks",
     ],
-    skills: ["Streaming", "Data Modelling", "Data Quality"],
-    tags: ["Python", "Kafka", "Spark", "BigQuery", "dbt"],
+    skills: ["Orchestration", "Data Modelling", "Data Quality"],
+    tags: ["Python", "Kafka", "Spark", "Airflow", "BigQuery", "dbt"],
   },
 
   meta: [
     { label: "Role", value: "Sole engineer" },
-    { label: "Scope", value: "Ingestion, streaming, data lake, warehouse modelling, data quality" },
+    { label: "Scope", value: "Ingestion, data lake, orchestration, warehouse modelling, data quality" },
     { label: "Status", value: "Running end to end, dashboard in progress" },
   ],
 
   facts: [
-    { value: "3", label: "layers: Bronze, Silver, Gold" },
+    { value: "02:00", label: "daily batch, orchestrated with Airflow" },
     { value: "19", label: "data quality tests in dbt" },
     { value: "5,282", label: "airports used to validate ground readings" },
     { value: "15 min", label: "polling interval, within the free API quota" },
@@ -42,13 +42,14 @@ export const aviationPipeline: CaseStudy = {
     title: "From a live API to tested tables",
     diagram: "aviation-pipeline",
     paragraphs: [
-      "The streaming part runs locally in Docker. A Python producer polls the OpenSky API and publishes one event per aircraft to a Redpanda topic. Spark Structured Streaming reads the topic and writes the raw payload to Parquet, partitioned by date, with a checkpoint so restarts never lose or duplicate events.",
-      "Bronze files are synced to Google Cloud Storage, keeping the date partitions, and BigQuery reads them from there. Everything after that point is SQL managed by dbt: Silver parses and types the raw JSON, Gold reshapes it into a star schema for reporting.",
+      "Ingestion runs locally. Every 15 minutes a Python producer polls the OpenSky API and publishes one event per aircraft to a Redpanda topic in Docker. Spark Structured Streaming reads the topic and writes the raw payload to Parquet, partitioned by date, with a checkpoint so restarts never lose or duplicate events.",
+      "The rest is a daily batch. At 02:00 Airflow uploads the days that are already closed to Google Cloud Storage, keeping the date partitions, and BigQuery reads them from there. If the upload succeeds, Airflow runs dbt. Everything after that point is SQL managed by dbt: Silver parses and types the raw JSON, Gold reshapes it into a star schema for reporting.",
       "Every dbt build also runs the data quality tests, so a bad batch is visible before anyone reads a report built on it.",
     ],
     stack: [
       { group: "Ingestion", items: ["Python", "requests", "kafka-python"] },
       { group: "Streaming", items: ["Redpanda (Kafka API)", "Spark Structured Streaming", "Docker Compose"] },
+      { group: "Orchestration", items: ["Apache Airflow", "Docker"] },
       { group: "Storage", items: ["Parquet", "Hive partitioning", "Google Cloud Storage"] },
       { group: "Warehouse", items: ["BigQuery", "dbt", "Standard SQL"] },
     ],
@@ -57,8 +58,8 @@ export const aviationPipeline: CaseStudy = {
   systemsIntro: "Grouped by stage of the pipeline.",
   groups: [
     {
-      name: "Ingestion and streaming",
-      description: "Getting raw events into the lake without losing any.",
+      name: "Ingestion and orchestration",
+      description: "Getting raw events into the lake without losing any, and running the daily batch.",
       systems: [
         {
           id: "producer",
@@ -87,7 +88,19 @@ export const aviationPipeline: CaseStudy = {
           intro: "Uploads Bronze to Google Cloud Storage.",
           points: [
             "Keeps the date partition layout, so BigQuery and Spark can skip days they do not need.",
-            "Idempotent: files already in the bucket are skipped, so the job can run on any schedule.",
+            "Uploads closed days only. Today's partition waits until the next day, because Spark may still be writing to it.",
+            "Idempotent: files already in the bucket are skipped, so the job can be repeated safely.",
+          ],
+        },
+        {
+          id: "orchestration",
+          title: "Daily orchestration with Airflow",
+          intro: "One DAG runs the batch every day at 02:00: first the upload, then dbt.",
+          points: [
+            "dbt only runs if the upload succeeds, so the models are never rebuilt on an incomplete load.",
+            "Each task is retried twice, five minutes apart, and only one run can be active at a time.",
+            "If the Bronze folder is missing, the upload fails on purpose, so the problem shows up in Airflow instead of passing as an empty run.",
+            "Airflow runs in Docker, with dbt in its own virtual environment so their dependencies never conflict.",
           ],
         },
       ],
@@ -166,6 +179,10 @@ export const aviationPipeline: CaseStudy = {
   ],
 
   decisions: [
+    {
+      choice: "Daily batch instead of real-time processing",
+      why: "The reports are daily metrics. Loading each day once it is closed gives the same result with fewer moving parts and lower cost.",
+    },
     {
       choice: "Raw JSON in Bronze instead of parsing on ingestion",
       why: "The source can change its format without breaking the stream, and any day can be reprocessed from the original data.",

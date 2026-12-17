@@ -51,14 +51,14 @@ function StepRow({ steps, start }: { steps: Step[]; start: number }) {
 }
 
 const LOCAL: Step[] = [
-  { title: "OpenSky API", detail: "Live positions of every aircraft, polled every 15 minutes" },
+  { title: "OpenSky API", detail: "Live aircraft positions, polled every 15 minutes" },
   { title: "Redpanda", detail: "Kafka-compatible broker, one event per aircraft" },
   { title: "Spark Streaming", detail: "Reads the topic and adds ingestion metadata" },
   { title: "Bronze", detail: "Raw JSON in Parquet, partitioned by date" },
 ];
 
 const CLOUD: Step[] = [
-  { title: "Cloud Storage", detail: "Data lake, synced idempotently from Bronze" },
+  { title: "Cloud Storage", detail: "Data lake, closed days uploaded from Bronze" },
   { title: "Silver", detail: "Typed and cleaned in BigQuery, incremental dbt model" },
   { title: "Gold", detail: "Star schema: aircraft, daily metrics, anomalies" },
   { title: "Reports", detail: "Dashboard on top of the Gold tables", planned: true },
@@ -66,30 +66,33 @@ const CLOUD: Step[] = [
 
 /* ---------- Desktop: animated SVG in the same style as the home hero ---------- */
 
-type SvgNode = { x: number; y: number; title: string; tag: string; kind?: "planned" | "quality" };
+type SvgNode = { x: number; y: number; title: string; tag: string; kind?: "planned" | "quality" | "orchestration" };
 
 const PIPE_NODES: SvgNode[] = [
   { x: 110, y: 80, title: "OpenSky API", tag: "Every 15 min" },
   { x: 350, y: 80, title: "Redpanda", tag: "Kafka topic" },
   { x: 590, y: 80, title: "Spark Streaming", tag: "Checkpointed" },
   { x: 830, y: 80, title: "Bronze", tag: "Parquet by date" },
-  { x: 830, y: 230, title: "Cloud Storage", tag: "Data lake" },
-  { x: 590, y: 230, title: "Silver", tag: "Incremental dbt" },
-  { x: 350, y: 230, title: "Gold", tag: "Star schema" },
-  { x: 110, y: 230, title: "Reports", tag: "Next", kind: "planned" },
-  { x: 470, y: 362, title: "Data quality tests", tag: "Run on every build", kind: "quality" },
-  { x: 770, y: 362, title: "Airport seed", tag: "5,282 elevations", kind: "quality" },
+  { x: 700, y: 175, title: "Airflow", tag: "Daily at 02:00", kind: "orchestration" },
+  { x: 830, y: 270, title: "Cloud Storage", tag: "Data lake" },
+  { x: 590, y: 270, title: "Silver", tag: "Incremental dbt" },
+  { x: 350, y: 270, title: "Gold", tag: "Star schema" },
+  { x: 110, y: 270, title: "Reports", tag: "Next", kind: "planned" },
+  { x: 470, y: 402, title: "Data quality tests", tag: "Run on every build", kind: "quality" },
+  { x: 770, y: 402, title: "Airport seed", tag: "5,282 elevations", kind: "quality" },
 ];
 
 // Snake through the built steps, from the API to Gold
-const PIPE_PATH = "M110 80 H810 Q830 80 830 100 V210 Q830 230 810 230 H350";
+const PIPE_PATH = "M110 80 H810 Q830 80 830 100 V250 Q830 270 810 270 H350";
 // Reports is not built yet: dashed, no particles
-const PLANNED_PATH = "M350 230 H110";
+const PLANNED_PATH = "M350 270 H110";
+// Airflow triggers the upload to Cloud Storage, then dbt
+const ORCHESTRATION_PATHS = ["M784 175 H830", "M640 201 V244"];
 // Tests watch Silver and Gold, the airport seed feeds the tests
 const TEST_PATHS = [
-  "M420 336 V300 Q420 290 410 290 H360 Q350 290 350 280 V256",
-  "M520 336 V300 Q520 290 530 290 H580 Q590 290 590 280 V256",
-  "M686 362 H580",
+  "M420 376 V340 Q420 330 410 330 H360 Q350 330 350 320 V296",
+  "M520 376 V340 Q520 330 530 330 H580 Q590 330 590 320 V296",
+  "M686 402 H580",
 ];
 
 const PIPE_PARTICLES = [0, 1.8, 3.6, 5.4, 7.2];
@@ -117,15 +120,15 @@ function PipelineSvg() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sky-400" />
             </span>
-            Streaming
+            Daily batch
           </span>
         </div>
 
         <svg
-          viewBox="0 0 940 410"
+          viewBox="0 0 940 450"
           className="block h-auto w-full"
           role="img"
-          aria-label="Pipeline: OpenSky API, Redpanda, Spark Streaming and Bronze run locally. Cloud Storage, Silver, Gold and Reports run on Google Cloud. Data quality tests, fed by an airport elevation seed, check Silver and Gold."
+          aria-label="Pipeline: OpenSky API, Redpanda, Spark Streaming and Bronze run locally. Cloud Storage, Silver, Gold and Reports run on Google Cloud. Airflow runs the upload and dbt every day at 02:00. Data quality tests, fed by an airport elevation seed, check Silver and Gold."
         >
           <defs>
             <linearGradient id="pipe-flow" x1="0" y1="0" x2="1" y2="1">
@@ -142,9 +145,9 @@ function PipelineSvg() {
           {/* zones */}
           <rect x="16" y="42" width="908" height="76" rx="22" fill="rgba(255,255,255,0.015)" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 6" />
           <text x="32" y="30" fill="#71717a" fontSize="10" letterSpacing="0.22em" fontFamily="inherit">LOCAL · DOCKER</text>
-          <rect x="16" y="192" width="908" height="76" rx="22" fill="rgba(255,255,255,0.015)" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 6" />
-          <text x="32" y="180" fill="#71717a" fontSize="10" letterSpacing="0.22em" fontFamily="inherit">GOOGLE CLOUD · BIGQUERY + DBT</text>
-          <text x="32" y="330" fill="#71717a" fontSize="10" letterSpacing="0.22em" fontFamily="inherit">DATA QUALITY</text>
+          <rect x="16" y="232" width="908" height="76" rx="22" fill="rgba(255,255,255,0.015)" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 6" />
+          <text x="32" y="220" fill="#71717a" fontSize="10" letterSpacing="0.22em" fontFamily="inherit">GOOGLE CLOUD · BIGQUERY + DBT</text>
+          <text x="32" y="370" fill="#71717a" fontSize="10" letterSpacing="0.22em" fontFamily="inherit">DATA QUALITY</text>
 
           {/* pipeline track */}
           <path d={PIPE_PATH} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="2" />
@@ -158,6 +161,11 @@ function PipelineSvg() {
             </circle>
           ))}
 
+          {/* orchestration */}
+          {ORCHESTRATION_PATHS.map((d) => (
+            <path key={d} d={d} fill="none" stroke="rgba(167,139,250,0.6)" strokeWidth="1.5" strokeDasharray="3 5" />
+          ))}
+
           {/* quality checks */}
           {TEST_PATHS.map((d) => (
             <path key={d} d={d} fill="none" stroke="rgba(252,211,77,0.35)" strokeWidth="1.5" strokeDasharray="3 5" />
@@ -166,9 +174,15 @@ function PipelineSvg() {
           {/* nodes */}
           {PIPE_NODES.map((n, i) => {
             const w = nodeWidth(n);
-            const accent = n.kind === "quality" ? "#fcd34d" : "#38bdf8";
+            const accent = n.kind === "quality" ? "#fcd34d" : n.kind === "orchestration" ? "#a78bfa" : "#38bdf8";
             const border =
-              n.kind === "quality" ? "rgba(252,211,77,0.35)" : n.kind === "planned" ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.12)";
+              n.kind === "quality"
+                ? "rgba(252,211,77,0.35)"
+                : n.kind === "orchestration"
+                  ? "rgba(167,139,250,0.45)"
+                  : n.kind === "planned"
+                    ? "rgba(255,255,255,0.18)"
+                    : "rgba(255,255,255,0.12)";
             return (
               <g key={n.title}>
                 {n.kind !== "planned" && (
@@ -207,7 +221,7 @@ function PipelineSvg() {
                 <text
                   x={n.x - w / 2 + 14}
                   y={n.y + 13}
-                  fill={n.kind === "quality" ? "#fde68a" : "#71717a"}
+                  fill={n.kind === "quality" ? "#fde68a" : n.kind === "orchestration" ? "#c4b5fd" : "#71717a"}
                   fontSize="10"
                   letterSpacing="0.06em"
                   fontFamily="inherit"
@@ -249,7 +263,7 @@ function PipelineCards() {
 
       <div className="flex items-center justify-center gap-2 py-3 text-[11px] text-zinc-500">
         <ArrowDown aria-hidden className="h-3.5 w-3.5 text-sky-300/60" />
-        Parquet files uploaded to the data lake
+        Airflow, daily at 02:00: uploads closed days, then runs dbt
       </div>
 
       <Zone label="Google Cloud · BigQuery and dbt">
