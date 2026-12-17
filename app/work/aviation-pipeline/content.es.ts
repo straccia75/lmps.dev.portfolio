@@ -19,7 +19,7 @@ export const aviationPipelineEs: CaseStudy = {
       "Ingesta con Kafka y Spark hacia una capa Bronze particionada",
       "Batch diario orquestado con Airflow: subida a la nube y después dbt",
       "Silver incremental y Gold en estrella en BigQuery, con detección de anomalías",
-      "19 tests de calidad de datos, incluida la comprobación de elevación de aeropuertos",
+      "21 tests de calidad de datos y una tabla diaria que evalúa cada día de datos",
     ],
     skills: ["Orquestación", "Modelado de datos", "Calidad de datos"],
     tags: en.card.tags,
@@ -33,7 +33,7 @@ export const aviationPipelineEs: CaseStudy = {
 
   facts: [
     { value: "02:00", label: "batch diario, orquestado con Airflow" },
-    { value: "19", label: "tests de calidad de datos en dbt" },
+    { value: "21", label: "tests de calidad de datos en dbt" },
     { value: "5.282", label: "aeropuertos usados para validar lecturas en tierra" },
     { value: "15 min", label: "intervalo de consulta, dentro de la cuota gratuita de la API" },
   ],
@@ -166,11 +166,21 @@ export const aviationPipelineEs: CaseStudy = {
           ],
         },
         {
+          id: "daily-quality",
+          title: "Tabla diaria de calidad de datos",
+          intro: "Una fila por día que responde una pregunta simple: ¿se puede confiar en los datos de ese día?",
+          points: [
+            "Cobertura: cuántas de las 96 consultas esperadas en un día completo llegaron, para no comparar días incompletos con días completos.",
+            "Porcentaje de lecturas sin posición y porcentaje de lecturas sospechosas, como una aeronave reportada en tierra a más de 100 m/s.",
+            "Los tests muestran si una ejecución tiene problemas; esta tabla guarda el historial, así se puede seguir la calidad en el tiempo.",
+          ],
+        },
+        {
           id: "model-tests",
           title: "Tests de modelos",
           intro: "Tests genéricos de dbt sobre las tablas Gold.",
           points: [
-            "Claves únicas y no nulas, y cada fila de hechos vinculada a una aeronave de la dimensión.",
+            "Claves únicas y no nulas, una fila por día en la tabla de calidad, y cada fila de hechos por aeronave vinculada a una aeronave de la dimensión.",
             "Categorías de anomalía limitadas a los cuatro valores aceptados.",
           ],
         },

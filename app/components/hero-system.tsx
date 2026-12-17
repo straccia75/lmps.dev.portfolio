@@ -67,7 +67,7 @@ export const PIPELINE_DIAGRAM: DiagramConfig = {
     { x: 260, y: 254, title: "Airflow", tag: "Daily at 02:00", kind: "ai" },
     { x: 410, y: 318, title: "Silver", tag: "Incremental dbt" },
     { x: 410, y: 456, title: "Gold", tag: "Star schema" },
-    { x: 110, y: 456, title: "Quality tests", tag: "19 dbt tests", kind: "quality" },
+    { x: 110, y: 456, title: "Quality tests", tag: "21 dbt tests", kind: "quality" },
   ],
   path: "M110 62 H390 Q410 62 410 82 V170 Q410 190 390 190 H130 Q110 190 110 210 V298 Q110 318 130 318 H390 Q410 318 410 338 V456",
   // Airflow triggers the upload to Cloud Storage, then dbt
@@ -75,7 +75,7 @@ export const PIPELINE_DIAGRAM: DiagramConfig = {
   link: { d: "M182 456 H338", label: "CHECKS", kind: "quality", textX: 260, textY: 446 },
   metrics: [
     ["3", "medallion layers"],
-    ["19", "dbt quality tests"],
+    ["21", "dbt quality tests"],
     ["5,282", "airports in the seed"],
   ],
 };

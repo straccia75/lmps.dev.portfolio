@@ -19,7 +19,7 @@ export const aviationPipeline: CaseStudy = {
       "Kafka and Spark ingestion into a partitioned Bronze layer",
       "Daily batch orchestrated with Airflow: cloud upload, then dbt",
       "Incremental Silver and star-schema Gold in BigQuery, with anomaly detection",
-      "19 data quality tests, including airport elevation checks",
+      "21 data quality tests and a daily table that scores each day of data",
     ],
     skills: ["Orchestration", "Data Modelling", "Data Quality"],
     tags: ["Python", "Kafka", "Spark", "Airflow", "BigQuery", "dbt"],
@@ -33,7 +33,7 @@ export const aviationPipeline: CaseStudy = {
 
   facts: [
     { value: "02:00", label: "daily batch, orchestrated with Airflow" },
-    { value: "19", label: "data quality tests in dbt" },
+    { value: "21", label: "data quality tests in dbt" },
     { value: "5,282", label: "airports used to validate ground readings" },
     { value: "15 min", label: "polling interval, within the free API quota" },
   ],
@@ -166,11 +166,21 @@ export const aviationPipeline: CaseStudy = {
           ],
         },
         {
+          id: "daily-quality",
+          title: "Daily data quality table",
+          intro: "One row per day that answers a simple question: can the data from this day be trusted?",
+          points: [
+            "Coverage: how many of the 96 polls expected in a full day were received, so incomplete days are not compared with full ones.",
+            "Share of readings without a position, and share of suspicious readings, such as an aircraft reported on the ground at more than 100 m/s.",
+            "Tests show whether a run has problems; this table keeps the history, so quality can be followed over time.",
+          ],
+        },
+        {
           id: "model-tests",
           title: "Model tests",
           intro: "Generic dbt tests on the Gold tables.",
           points: [
-            "Unique and not-null keys, and every fact row linked to an aircraft in the dimension.",
+            "Unique and not-null keys, one row per day in the quality table, and every aircraft fact row linked to an aircraft in the dimension.",
             "Anomaly categories restricted to the four accepted values.",
           ],
         },

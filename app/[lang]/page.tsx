@@ -93,8 +93,7 @@ export default async function Home({ params }: Props) {
           <dl style={delay(150)} className="reveal space-y-5 text-sm">
             {[
               { label: t.about.focus, value: t.about.focusValue },
-              { label: t.about.stack, value: "TypeScript, Next.js, Python, FastAPI, Stripe, Spark, BigQuery, dbt" },
-              { label: t.about.also, value: "PHP, Laravel, Inertia.js" },
+              { label: t.about.stack, value: "TypeScript, Next.js, Python, FastAPI, Stripe, Spark, Airflow, BigQuery, dbt" },
               { label: t.about.based, value: t.about.basedValue },
             ].map((row) => (
               <div key={row.label}>

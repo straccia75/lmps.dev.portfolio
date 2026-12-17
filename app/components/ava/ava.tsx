@@ -40,6 +40,7 @@ const SECTION_WORDS: Record<string, string> = {
   anomalies: "ANOMALIES",
   "physics-tests": "TESTS",
   "airport-check": "TESTS",
+  "daily-quality": "QUALITY",
   "model-tests": "TESTS",
   architecture: "SYSTEM",
   decisions: "DECISIONS",

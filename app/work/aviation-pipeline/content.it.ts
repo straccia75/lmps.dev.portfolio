@@ -19,7 +19,7 @@ export const aviationPipelineIt: CaseStudy = {
       "Ingestione con Kafka e Spark verso un livello Bronze partizionato",
       "Batch giornaliero orchestrato con Airflow: caricamento nel cloud, poi dbt",
       "Silver incrementale e Gold a stella in BigQuery, con rilevamento delle anomalie",
-      "19 test di qualità dei dati, tra cui il controllo dell'altitudine degli aeroporti",
+      "21 test di qualità dei dati e una tabella giornaliera che valuta ogni giornata di dati",
     ],
     skills: ["Orchestrazione", "Modellazione dei dati", "Qualità dei dati"],
     tags: en.card.tags,
@@ -33,7 +33,7 @@ export const aviationPipelineIt: CaseStudy = {
 
   facts: [
     { value: "02:00", label: "batch giornaliero, orchestrato con Airflow" },
-    { value: "19", label: "test di qualità dei dati in dbt" },
+    { value: "21", label: "test di qualità dei dati in dbt" },
     { value: "5.282", label: "aeroporti usati per validare le letture a terra" },
     { value: "15 min", label: "intervallo di interrogazione, entro la quota gratuita dell'API" },
   ],
@@ -166,11 +166,21 @@ export const aviationPipelineIt: CaseStudy = {
           ],
         },
         {
+          id: "daily-quality",
+          title: "Tabella giornaliera di qualità dei dati",
+          intro: "Una riga al giorno che risponde a una domanda semplice: ci si può fidare dei dati di quel giorno?",
+          points: [
+            "Copertura: quante delle 96 interrogazioni previste in una giornata completa sono arrivate, per non confrontare giornate incomplete con giornate complete.",
+            "Percentuale di letture senza posizione e percentuale di letture sospette, come un aeromobile indicato a terra a più di 100 m/s.",
+            "I test mostrano se un'esecuzione ha problemi; questa tabella conserva lo storico, così la qualità si può seguire nel tempo.",
+          ],
+        },
+        {
           id: "model-tests",
           title: "Test sui modelli",
           intro: "Test generici di dbt sulle tabelle Gold.",
           points: [
-            "Chiavi univoche e non nulle, e ogni riga dei fatti collegata a un aeromobile nella dimensione.",
+            "Chiavi univoche e non nulle, una riga al giorno nella tabella di qualità, e ogni riga dei fatti per aeromobile collegata a un aeromobile nella dimensione.",
             "Categorie di anomalia limitate ai quattro valori ammessi.",
           ],
         },

@@ -60,7 +60,7 @@ const LOCAL: Step[] = [
 const CLOUD: Step[] = [
   { title: "Cloud Storage", detail: "Data lake, closed days uploaded from Bronze" },
   { title: "Silver", detail: "Typed and cleaned in BigQuery, incremental dbt model" },
-  { title: "Gold", detail: "Star schema: aircraft, daily metrics, anomalies" },
+  { title: "Gold", detail: "Star schema, anomalies and a daily data quality table" },
   { title: "Reports", detail: "Dashboard on top of the Gold tables", planned: true },
 ];
 
@@ -238,7 +238,7 @@ function PipelineSvg() {
         <div className="grid grid-cols-3 divide-x divide-white/5 border-t border-white/5">
           {[
             ["3", "medallion layers"],
-            ["19", "dbt quality tests"],
+            ["21", "dbt quality tests"],
             ["5,282", "airports in the seed"],
           ].map(([v, l]) => (
             <div key={l} className="px-4 py-3">
