@@ -10,6 +10,46 @@ export const aviationPipelineEs: CaseStudy = {
   summary:
     "Cada 15 minutos el pipeline recoge la posición en vivo de cada aeronave que reporta OpenSky Network y la guarda a través de Kafka y Spark. Una vez al día, Airflow sube el día cerrado a un data lake en la nube y reconstruye los modelos de BigQuery con dbt. Los datos de origen son en vivo; el procesamiento es un batch diario, que es lo que necesitan los reportes diarios. El resultado es un conjunto de tablas probadas para reportes: un catálogo de aeronaves, métricas diarias por aeronave y una lista de vuelos fuera de los límites normales de la aviación civil. El mismo patrón sirve para cualquier negocio que siga activos en movimiento, como flotas de reparto, vehículos o sensores en campo.",
 
+  media: {
+    screenshots: [
+      {
+        ...en.media!.screenshots![0],
+        alt: "Vista general de Airflow del DAG diario: siete ejecuciones seguidas con las dos tareas en verde y ninguna tarea fallida",
+        caption: "El DAG diario en Airflow. Ha corrido cada noche a las 02:00 desde el 17 de diciembre sin fallos: primero la subida del día cerrado y después dbt build.",
+      },
+      {
+        ...en.media!.screenshots![1],
+        alt: "Historial de ejecuciones en Airflow: siete ejecuciones diarias programadas, todas correctas",
+        caption: "Historial de ejecuciones: una ejecución programada al día, todas correctas, con la duración de cada una.",
+      },
+      {
+        ...en.media!.screenshots![2],
+        alt: "Resultados en BigQuery de la tabla diaria de calidad de datos, una fila por día",
+        caption: "La tabla diaria de calidad de datos en BigQuery. Los días completos llegan a 96 de 96 consultas y unas 850.000 lecturas; los primeros días de prueba tienen poca cobertura, así que no se usan para comparar días.",
+      },
+      {
+        ...en.media!.screenshots![3],
+        alt: "Lineage de dbt: la fuente Bronze alimenta el modelo Silver, que alimenta cuatro modelos Gold",
+        caption: "Lineage de dbt: la fuente Bronze alimenta un único modelo Silver, y todas las tablas Gold se construyen a partir de Silver.",
+      },
+      {
+        ...en.media!.screenshots![4],
+        alt: "Grafo del DAG en Airflow: primero corre upload_bronze y después build_models",
+        caption: "El DAG tiene dos tareas: build_models (dbt build) solo empieza cuando upload_bronze termina correctamente.",
+      },
+      {
+        ...en.media!.screenshots![5],
+        alt: "Bucket de Google Cloud Storage con la capa Bronze dividida en una carpeta por fecha de ingesta",
+        caption: "El data lake en Google Cloud Storage: Bronze guarda una carpeta por día (ingestion_date=AAAA-MM-DD), así BigQuery solo lee los días que necesita una consulta.",
+      },
+      {
+        ...en.media!.screenshots![6],
+        alt: "Redpanda Console con el topic vuelos_telemetria y millones de mensajes, uno por aeronave",
+        caption: "La ingesta en Redpanda: cada consulta a la API de OpenSky se convierte en un mensaje por aeronave en el topic vuelos_telemetria, que se guarda 7 días.",
+      },
+    ],
+  },
+
   links: [{ label: "Ver el código en GitHub", href: en.links![0].href }],
 
   card: {
