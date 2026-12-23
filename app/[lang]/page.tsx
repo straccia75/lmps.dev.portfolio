@@ -10,27 +10,39 @@ import { HeroShowcase } from "@/app/components/hero-showcase";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/app/lib/dictionary";
-import { hasLocale, pageAlternates } from "@/app/lib/i18n";
+import { hasLocale, pageAlternates, withLocale } from "@/app/lib/i18n";
+import type { Area } from "@/app/lib/site-hosts";
 
-type Props = { params: Promise<{ lang: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ area?: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+const asArea = (v?: string): Area | undefined => (v === "data" || v === "software" ? v : undefined);
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return { alternates: pageAlternates(lang, "/") };
+  const alternates = pageAlternates(lang, "/");
+  // lmps.dev/?area=data is the same page as data.lmps.dev: tell search engines which one is the original
+  const area = asArea((await searchParams).area);
+  if (area && (await getSiteMode()) === "main") {
+    return { alternates: { ...alternates, canonical: `https://${area}.lmps.dev${withLocale(lang, "/")}` } };
+  }
+  return { alternates };
 }
 
-export default async function Home({ params }: Props) {
+export default async function Home({ params, searchParams }: Props) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const mode = await getSiteMode();
   const t = getDictionary(lang);
 
-  // lmps.dev: welcome page where the visitor chooses an area
-  if (mode === "main") return <Chooser lang={lang} />;
+  // lmps.dev: welcome page where the visitor chooses an area.
+  // lmps.dev/?area=data shows the data portfolio on the same host: Ava opens it this way,
+  // so the page does not reload and the conversation continues.
+  const requested = asArea((await searchParams).area);
+  if (mode === "main" && !requested) return <Chooser lang={lang} />;
 
   // data.lmps.dev and software.lmps.dev open on their area; upwork.lmps.dev keeps the general version
-  const area = areaOf(mode) ?? undefined;
+  const area = areaOf(mode) ?? (mode === "main" ? requested : undefined);
   const hero = area === "data" ? t.heroData : area === "software" ? t.heroSoftware : t.hero;
 
   return (

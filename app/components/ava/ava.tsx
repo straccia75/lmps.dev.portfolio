@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { localeFromPath, stripLocale, withLocale } from "../../lib/i18n";
 import { getDictionary } from "../../lib/dictionary";
-import { areaOrigin, modeFromHost } from "../../lib/site-hosts";
+import { modeFromHost } from "../../lib/site-hosts";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { Mic, MicOff, PhoneOff, X } from "lucide-react";
 import { AvatarEngine } from "./engine";
@@ -207,14 +207,22 @@ function AvaPanel() {
     () => ({
       show_area: async ({ area }: { area: "software" | "data" }) => {
         showWord(area === "data" ? "DATA" : "SOFTWARE");
-        // On lmps.dev (welcome page) the areas live on their own hosts: open data.lmps.dev or software.lmps.dev.
-        // It is a full page load, so wait a few seconds to let Ava finish her sentence.
-        if (modeFromHost(window.location.host) === "main") {
-          const url = `${areaOrigin(window.location.host, area)}${withLocale(langRef.current, "/")}`;
-          setTimeout(() => {
-            window.location.href = url;
-          }, 4000);
-          return `The ${area === "data" ? "data engineering" : "software and AI"} portfolio opens in a few seconds. The page reloads, so this conversation ends; the visitor can talk to you again there.`;
+        // On lmps.dev the welcome page has no Work section: open the area portfolio on the same host
+        // (/?area=data, same content as data.lmps.dev) with client navigation, so the conversation continues.
+        const onWelcome =
+          modeFromHost(window.location.host) === "main" &&
+          !new URLSearchParams(window.location.search).get("area");
+        if (onWelcome) {
+          router.push(`${withLocale(langRef.current, "/")}?area=${area}`);
+          let el: HTMLElement | null = null;
+          for (let i = 0; i < 50 && !el; i++) {
+            await sleep(100);
+            el = document.getElementById("work");
+          }
+          if (!el) return "Could not open that portfolio.";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setTimeout(() => engineRef.current?.flyTo(document.querySelector("main") ?? el), 700);
+          return `The ${area === "data" ? "data engineering" : "software and AI"} portfolio is now on screen. The conversation continues.`;
         }
         if (pathRef.current === "/") {
           window.dispatchEvent(new CustomEvent("work-area", { detail: area }));
@@ -262,7 +270,7 @@ function AvaPanel() {
         return el ? "The contact section is on screen." : "Could not open the contact section.";
       },
     }),
-    [goTo, showWord],
+    [goTo, showWord, router],
   );
 
   const clientTools = useMemo(() => {
