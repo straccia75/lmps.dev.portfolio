@@ -13,19 +13,25 @@ export const aviationPipeline: CaseStudy = {
   media: {
     screenshots: [
       {
-        src: "/work/aviation-pipeline/airflow-dag-runs.png",
-        alt: "Airflow overview of the daily DAG: seven runs in a row with both tasks green and no failed tasks",
-        width: 1919,
-        height: 912,
-        caption:
-          "The daily DAG in Airflow. It has run every night at 02:00 since December 17 without a failure: first the upload of the closed day, then dbt build.",
+        src: "/work/aviation-pipeline/redpanda-topic.png",
+        alt: "Redpanda Console showing the vuelos_telemetria topic with millions of messages, one per aircraft",
+        width: 1770,
+        height: 640,
+        caption: "Ingestion in Redpanda: every poll of the OpenSky API becomes one message per aircraft on the vuelos_telemetria topic, kept for 7 days.",
       },
       {
-        src: "/work/aviation-pipeline/airflow-dag-run-history.png",
-        alt: "Airflow run history: seven scheduled daily runs, all successful",
-        width: 1919,
-        height: 906,
-        caption: "Run history: one scheduled run per day, all successful, with the duration of each run.",
+        src: "/work/aviation-pipeline/gcs-bronze-partitions.png",
+        alt: "Google Cloud Storage bucket with the Bronze layer split into one folder per ingestion date",
+        width: 1610,
+        height: 593,
+        caption: "The data lake in Google Cloud Storage: Bronze keeps one folder per day (ingestion_date=YYYY-MM-DD), so BigQuery only reads the days a query needs.",
+      },
+      {
+        src: "/work/aviation-pipeline/dbt-lineage.png",
+        alt: "dbt lineage: the raw Bronze source feeds the Silver model, which feeds four Gold models",
+        width: 970,
+        height: 452,
+        caption: "dbt lineage: the Bronze source feeds one Silver model, and every Gold table is built from Silver.",
       },
       {
         src: "/work/aviation-pipeline/bigquery-daily-data-quality.png",
@@ -36,13 +42,6 @@ export const aviationPipeline: CaseStudy = {
           "The daily data quality table in BigQuery. Full days reach 96 of 96 polls and about 850,000 readings; the early test days show low coverage, so they are kept out of daily comparisons.",
       },
       {
-        src: "/work/aviation-pipeline/dbt-lineage.png",
-        alt: "dbt lineage: the raw Bronze source feeds the Silver model, which feeds four Gold models",
-        width: 970,
-        height: 452,
-        caption: "dbt lineage: the Bronze source feeds one Silver model, and every Gold table is built from Silver.",
-      },
-      {
         src: "/work/aviation-pipeline/airflow-dag-graph.png",
         alt: "Airflow graph of the DAG: upload_bronze runs first, then build_models",
         width: 780,
@@ -50,18 +49,19 @@ export const aviationPipeline: CaseStudy = {
         caption: "The DAG has two tasks: build_models (dbt build) only starts once upload_bronze has finished successfully.",
       },
       {
-        src: "/work/aviation-pipeline/gcs-bronze-partitions.png",
-        alt: "Google Cloud Storage bucket with the Bronze layer split into one folder per ingestion date",
-        width: 1610,
-        height: 593,
-        caption: "The data lake in Google Cloud Storage: Bronze keeps one folder per day (ingestion_date=YYYY-MM-DD), so BigQuery only reads the days a query needs.",
+        src: "/work/aviation-pipeline/airflow-dag-run-history.png",
+        alt: "Airflow run history: seven scheduled daily runs, all successful",
+        width: 1919,
+        height: 906,
+        caption: "Run history: one scheduled run per day, all successful, with the duration of each run.",
       },
       {
-        src: "/work/aviation-pipeline/redpanda-topic.png",
-        alt: "Redpanda Console showing the vuelos_telemetria topic with millions of messages, one per aircraft",
-        width: 1770,
-        height: 640,
-        caption: "Ingestion in Redpanda: every poll of the OpenSky API becomes one message per aircraft on the vuelos_telemetria topic, kept for 7 days.",
+        src: "/work/aviation-pipeline/airflow-dag-runs.png",
+        alt: "Airflow overview of the daily DAG: seven runs in a row with both tasks green and no failed tasks",
+        width: 1919,
+        height: 912,
+        caption:
+          "The daily DAG in Airflow. It has run every night at 02:00 since December 17 without a failure: first the upload of the closed day, then dbt build.",
       },
     ],
   },
@@ -78,7 +78,7 @@ export const aviationPipeline: CaseStudy = {
       "21 data quality tests and a daily table that scores each day of data",
     ],
     skills: ["Orchestration", "Data Modelling", "Data Quality"],
-    tags: ["Python", "Kafka", "Spark", "Airflow", "BigQuery", "dbt"],
+    tags: ["Python", "Kafka", "PySpark", "Airflow", "BigQuery", "dbt"],
   },
 
   meta: [
@@ -104,10 +104,10 @@ export const aviationPipeline: CaseStudy = {
     ],
     stack: [
       { group: "Ingestion", items: ["Python", "requests", "kafka-python"] },
-      { group: "Streaming", items: ["Redpanda (Kafka API)", "Spark Structured Streaming", "Docker Compose"] },
+      { group: "Streaming", items: ["Redpanda (Kafka API)", "PySpark Structured Streaming", "Docker Compose"] },
       { group: "Orchestration", items: ["Apache Airflow", "Docker"] },
       { group: "Storage", items: ["Parquet", "Hive partitioning", "Google Cloud Storage"] },
-      { group: "Warehouse", items: ["BigQuery", "dbt", "Standard SQL"] },
+      { group: "Warehouse", items: ["BigQuery", "BigQuery GIS", "dbt", "dbt Cloud", "Standard SQL"] },
     ],
   },
 

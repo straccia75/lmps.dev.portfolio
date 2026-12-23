@@ -2,6 +2,8 @@ import { ContactActions, delay, PageShell, Section } from "@/app/components/site
 import { AiNative } from "@/app/components/ai-native";
 import { AreaDoors } from "@/app/components/area-doors";
 import { getSiteMode } from "@/app/lib/site-mode";
+import { areaOf } from "@/app/lib/site-hosts";
+import { Chooser } from "@/app/components/chooser";
 import { WorkTabs } from "@/app/components/work-tabs";
 import { getCategories, getProjects } from "@/app/work/registry";
 import { HeroShowcase } from "@/app/components/hero-showcase";
@@ -24,38 +26,45 @@ export default async function Home({ params }: Props) {
   const mode = await getSiteMode();
   const t = getDictionary(lang);
 
+  // lmps.dev: welcome page where the visitor chooses an area
+  if (mode === "main") return <Chooser lang={lang} />;
+
+  // data.lmps.dev and software.lmps.dev open on their area; upwork.lmps.dev keeps the general version
+  const area = areaOf(mode) ?? undefined;
+  const hero = area === "data" ? t.heroData : area === "software" ? t.heroSoftware : t.hero;
+
   return (
     <PageShell>
       {/* 1. Hero */}
       <section className="grid min-h-[calc(100dvh-5rem)] items-center gap-14 pb-20 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-0">
         <div>
           <p style={delay(150)} className="enter mb-5 text-[11px] font-medium uppercase tracking-[0.28em] text-sky-300/90">
-            {t.hero.kicker}
+            {hero.kicker}
           </p>
           <h1
             style={delay(250)}
             className="enter text-[2.25rem] font-semibold leading-[1.04] tracking-tight text-white sm:text-5xl xl:text-6xl"
           >
-            {t.hero.titleA}
-            <span className="text-shimmer block pb-2">{t.hero.titleB}</span>
+            {hero.titleA}
+            <span className="text-shimmer block pb-2">{hero.titleB}</span>
           </h1>
           <p style={delay(400)} className="enter mt-7 max-w-xl text-[15px] leading-relaxed sm:text-base">
-            {t.hero.intro}
+            {hero.intro}
           </p>
           <div style={delay(550)} className="enter mt-10">
-            <AreaDoors />
+            <AreaDoors first={area} />
           </div>
           <a
             href="#contact"
             style={delay(650)}
             className="enter mt-5 inline-block text-sm text-zinc-400 underline-offset-4 transition-colors hover:text-white hover:underline"
           >
-            {t.hero.other}
+            {hero.other}
           </a>
         </div>
 
         <div style={delay(500)} className="enter mx-auto hidden w-full max-w-[560px] sm:block">
-          <HeroShowcase />
+          <HeroShowcase first={area} />
         </div>
       </section>
 
@@ -67,7 +76,7 @@ export default async function Home({ params }: Props) {
       >
         <div className="reveal">
           <WorkTabs
-            tabs={getCategories(lang)}
+            tabs={getCategories(lang, area)}
             projects={getProjects(lang).map((p) => ({
               slug: p.slug,
               category: p.category,
@@ -93,7 +102,7 @@ export default async function Home({ params }: Props) {
           <dl style={delay(150)} className="reveal space-y-5 text-sm">
             {[
               { label: t.about.focus, value: t.about.focusValue },
-              { label: t.about.stack, value: "TypeScript, Next.js, Python, FastAPI, Stripe, Spark, Airflow, BigQuery, dbt" },
+              { label: t.about.stack, value: "TypeScript, Next.js, Python, FastAPI, Stripe, PySpark, Airflow, BigQuery, dbt" },
               { label: t.about.based, value: t.about.basedValue },
             ].map((row) => (
               <div key={row.label}>

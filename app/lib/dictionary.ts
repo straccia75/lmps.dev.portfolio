@@ -36,6 +36,43 @@ const en = {
       "CRMs, sales funnels and data platforms, with custom MCP connectors that let Claude work directly with your business data. Designed around how the business works and built end to end.",
     other: "Or tell me about your project",
   },
+  heroData: {
+    kicker: "Luigi Straccia · Data engineer",
+    titleA: "I build data pipelines",
+    titleB: "that teams can trust.",
+    intro:
+      "Ingestion, data lakes, orchestration and warehouse models, with data quality checked at every step. From a live API to tested tables in BigQuery.",
+    other: "Or tell me about your project",
+  },
+  heroSoftware: {
+    kicker: "Luigi Straccia · Software & AI engineer",
+    titleA: "I build business software",
+    titleB: "and the AI that runs inside it.",
+    intro:
+      "CRMs, sales funnels, Stripe billing and real-time voice AI, with custom MCP connectors that let Claude work directly with your business data. Designed around how the business works and built end to end.",
+    other: "Or tell me about your project",
+  },
+  chooser: {
+    kicker: "Luigi Straccia · LMPS.dev",
+    title: "Welcome. What are you looking for?",
+    intro:
+      "My work covers two areas. Choose the one that fits what you need, and the portfolio will open on the most relevant projects.",
+    data: {
+      label: "Data engineering",
+      text: "Pipelines, data lakes, orchestration and warehouse models, with data quality checks.",
+      cta: "Open the data portfolio",
+    },
+    software: {
+      label: "Software & AI",
+      text: "Business software, CRMs, payments and AI integrations, including Claude connected to live data.",
+      cta: "Open the software portfolio",
+    },
+    avaTitle: "Prefer to talk?",
+    avaText: "Ava, my voice assistant, can ask what you need and take you to the right place.",
+    avaButton: "Talk with Ava",
+    contactLabel: "Contact",
+    contactTitle: "Or write to me directly",
+  },
   doors: {
     software: {
       label: "Business software & AI",
@@ -203,6 +240,43 @@ const it: Dictionary = {
       "CRM, funnel di vendita e piattaforme di dati, con connettori MCP personalizzati che permettono a Claude di lavorare direttamente con i dati della tua azienda. Progettati attorno a come funziona il business e sviluppati dall'inizio alla fine.",
     other: "Oppure raccontami il tuo progetto",
   },
+  heroData: {
+    kicker: "Luigi Straccia · Data engineer",
+    titleA: "Costruisco pipeline di dati",
+    titleB: "di cui un team si può fidare.",
+    intro:
+      "Ingestione, data lake, orchestrazione e modelli di data warehouse, con la qualità dei dati verificata a ogni passaggio. Da un'API con dati in tempo reale a tabelle testate in BigQuery.",
+    other: "Oppure raccontami il tuo progetto",
+  },
+  heroSoftware: {
+    kicker: "Luigi Straccia · Software & AI engineer",
+    titleA: "Sviluppo software aziendale",
+    titleB: "e l'IA che lavora al suo interno.",
+    intro:
+      "CRM, funnel di vendita, pagamenti con Stripe e IA vocale in tempo reale, con connettori MCP personalizzati che permettono a Claude di lavorare direttamente con i dati della tua azienda. Progettati attorno a come funziona il business e sviluppati dall'inizio alla fine.",
+    other: "Oppure raccontami il tuo progetto",
+  },
+  chooser: {
+    kicker: "Luigi Straccia · LMPS.dev",
+    title: "Benvenuto. Cosa stai cercando?",
+    intro:
+      "Il mio lavoro copre due aree. Scegli quella più vicina a ciò che ti serve e il portfolio si aprirà sui progetti più rilevanti.",
+    data: {
+      label: "Data engineering",
+      text: "Pipeline, data lake, orchestrazione e modelli di data warehouse, con controlli sulla qualità dei dati.",
+      cta: "Apri il portfolio dati",
+    },
+    software: {
+      label: "Software e IA",
+      text: "Software aziendale, CRM, pagamenti e integrazioni con l'IA, tra cui Claude collegato ai dati reali.",
+      cta: "Apri il portfolio software",
+    },
+    avaTitle: "Preferisci parlare?",
+    avaText: "Ava, la mia assistente vocale, ti chiede di cosa hai bisogno e ti porta nel posto giusto.",
+    avaButton: "Parla con Ava",
+    contactLabel: "Contatto",
+    contactTitle: "Oppure scrivimi direttamente",
+  },
   doors: {
     software: {
       label: "Software aziendale e IA",
@@ -367,6 +441,43 @@ const es: Dictionary = {
     intro:
       "CRMs, embudos de venta y plataformas de datos, con conectores MCP a medida que permiten a Claude trabajar directamente con los datos de tu negocio. Diseñados según cómo funciona el negocio y construidos de principio a fin.",
     other: "O cuéntame tu proyecto",
+  },
+  heroData: {
+    kicker: "Luigi Straccia · Data engineer",
+    titleA: "Construyo pipelines de datos",
+    titleB: "en los que un equipo puede confiar.",
+    intro:
+      "Ingesta, data lakes, orquestación y modelos de data warehouse, con la calidad de los datos verificada en cada paso. De una API con datos en vivo a tablas probadas en BigQuery.",
+    other: "O cuéntame tu proyecto",
+  },
+  heroSoftware: {
+    kicker: "Luigi Straccia · Software & AI engineer",
+    titleA: "Construyo software de negocio",
+    titleB: "y la IA que trabaja dentro de él.",
+    intro:
+      "CRMs, embudos de venta, cobros con Stripe e IA de voz en tiempo real, con conectores MCP a medida que permiten a Claude trabajar directamente con los datos de tu negocio. Diseñados según cómo funciona el negocio y construidos de principio a fin.",
+    other: "O cuéntame tu proyecto",
+  },
+  chooser: {
+    kicker: "Luigi Straccia · LMPS.dev",
+    title: "Bienvenido. ¿Qué estás buscando?",
+    intro:
+      "Mi trabajo cubre dos áreas. Elige la que mejor se ajuste a lo que necesitas y el portafolio se abrirá en los proyectos más relevantes.",
+    data: {
+      label: "Ingeniería de datos",
+      text: "Pipelines, data lakes, orquestación y modelos de data warehouse, con controles de calidad de datos.",
+      cta: "Abrir el portafolio de datos",
+    },
+    software: {
+      label: "Software e IA",
+      text: "Software de negocio, CRMs, cobros e integraciones con IA, incluido Claude conectado a datos reales.",
+      cta: "Abrir el portafolio de software",
+    },
+    avaTitle: "¿Prefieres hablar?",
+    avaText: "Ava, mi asistente de voz, te pregunta qué necesitas y te lleva al lugar correcto.",
+    avaButton: "Habla con Ava",
+    contactLabel: "Contacto",
+    contactTitle: "O escríbeme directamente",
   },
   doors: {
     software: {

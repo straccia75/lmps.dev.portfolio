@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { notFound } from 'next/navigation';
 import { getSiteMode } from '@/app/lib/site-mode';
+import { areaOf } from '@/app/lib/site-hosts';
 import { hasLocale, type Locale } from '@/app/lib/i18n';
 import { getDictionary } from '@/app/lib/dictionary';
 import { Ava } from '@/app/components/ava/ava';
@@ -40,6 +41,18 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   const base = baseMetadata(hasLocale(lang) ? lang : 'en');
   const mode = await getSiteMode();
+
+  // data.lmps.dev and software.lmps.dev: canonical URLs point to their own host
+  const area = areaOf(mode);
+  if (area) {
+    const origin = `https://${area}.lmps.dev`;
+    return {
+      ...base,
+      metadataBase: new URL(origin),
+      openGraph: { ...base.openGraph, url: lang === 'en' ? origin : `${origin}/${lang}` },
+    };
+  }
+
   if (mode !== 'upwork') return base;
   return {
     ...base,

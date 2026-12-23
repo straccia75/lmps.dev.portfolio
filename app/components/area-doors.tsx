@@ -5,15 +5,15 @@ import type { Category } from "../work/types";
 import { useLang } from "../lib/use-lang";
 import { withLocale } from "../lib/i18n";
 
-const DOOR_IDS: Category[] = ["software", "data"];
 
 /*
   The two entry points under the hero. Each one opens its tab in the Work
   section. Direct links also work: /?area=data#work
 */
-export function AreaDoors() {
+export function AreaDoors({ first = "software" }: { first?: Category }) {
   const { lang, t } = useLang();
-  const doors = DOOR_IDS.map((id) => ({ id, ...t.doors[id] }));
+  const ids: Category[] = first === "data" ? ["data", "software"] : ["software", "data"];
+  const doors = ids.map((id) => ({ id, ...t.doors[id] }));
 
   const open = (e: React.MouseEvent<HTMLAnchorElement>, id: Category) => {
     e.preventDefault();

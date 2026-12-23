@@ -26,7 +26,7 @@ export async function PageShell({ children }: { children: React.ReactNode }) {
     <div className="relative min-h-dvh w-full overflow-x-clip bg-[#07070a] text-zinc-400 font-sans antialiased selection:bg-sky-500/30 selection:text-white">
       <Effects />
       <Backdrop />
-      <Header showLanguages={mode === "main"} />
+      <Header showLanguages={mode !== "upwork"} />
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20 lg:px-12">
         <main>{children}</main>
         <Footer />
@@ -92,7 +92,7 @@ async function Footer() {
   return (
     <footer className="mt-12 flex flex-col items-center justify-between gap-2 border-t border-white/5 py-6 text-[11px] tracking-wide text-zinc-600 sm:flex-row">
       <span>© {new Date().getFullYear()} Luigi Straccia</span>
-      {mode === "main" ? (
+      {mode !== "upwork" ? (
         <a href={`mailto:${EMAIL}`} className="transition-colors hover:text-zinc-300">
           {EMAIL}
         </a>

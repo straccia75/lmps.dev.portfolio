@@ -15,8 +15,8 @@ const SLIDE_IDS: Category[] = ["software", "data"];
 
 const ROTATE_MS = 7000;
 
-export function HeroShowcase() {
-  const [active, setActive] = useState<Category>("software");
+export function HeroShowcase({ first = "software" }: { first?: Category }) {
+  const [active, setActive] = useState<Category>(first);
   const paused = useRef(false);
   const { t } = useLang();
   const slides = SLIDE_IDS.map((id) => ({ id, ...t.showcase[id] }));

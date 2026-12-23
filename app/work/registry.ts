@@ -10,9 +10,14 @@ import { aviationPipelineEs } from "./aviation-pipeline/content.es";
 
 const CATEGORY_IDS: Category[] = ["software", "data"];
 
-export function getCategories(lang: Locale): { id: Category; label: string; short: string; empty: string }[] {
+/* first: the area shown first (and open by default), e.g. "data" on data.lmps.dev */
+export function getCategories(
+  lang: Locale,
+  first?: Category,
+): { id: Category; label: string; short: string; empty: string }[] {
   const t = getDictionary(lang).categories;
-  return CATEGORY_IDS.map((id) => ({ id, ...t[id] }));
+  const ids = first ? [first, ...CATEGORY_IDS.filter((id) => id !== first)] : CATEGORY_IDS;
+  return ids.map((id) => ({ id, ...t[id] }));
 }
 
 /* Order here is the order on the site. Every language lists the same projects in the same order. */

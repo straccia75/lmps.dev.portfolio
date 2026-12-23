@@ -1,21 +1,21 @@
 import { headers } from "next/headers";
+import { modeFromHost, type SiteMode } from "./site-hosts";
 
 /*
-  The same site is served on two domains:
-  - lmps.dev          → full site, with WhatsApp and LinkedIn
-  - upwork.lmps.dev   → clean version for Upwork: no phone, no external contact,
-                        every call to action points to the Upwork profile.
-  Contact details are never rendered in the Upwork version (not hidden: absent).
-
-  Local testing: open http://upwork.localhost:3000
+  Mode of the current request, from its host (see lib/site-hosts.ts).
+  Contact details are rendered on every host except upwork.lmps.dev,
+  where they are absent (not hidden).
 */
 
-export type SiteMode = "main" | "upwork";
+export type { SiteMode } from "./site-hosts";
 
 export const UPWORK_PROFILE_URL = "https://www.upwork.com/freelancers/~012cc8d15a10f01935";
 
-export async function getSiteMode(): Promise<SiteMode> {
+export async function getHost(): Promise<string> {
   const h = await headers();
-  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").toLowerCase();
-  return host.startsWith("upwork.") ? "upwork" : "main";
+  return (h.get("x-forwarded-host") ?? h.get("host") ?? "lmps.dev").toLowerCase();
+}
+
+export async function getSiteMode(): Promise<SiteMode> {
+  return modeFromHost(await getHost());
 }

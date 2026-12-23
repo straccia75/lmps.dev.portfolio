@@ -14,23 +14,23 @@ export const aviationPipelineIt: CaseStudy = {
     screenshots: [
       {
         ...en.media!.screenshots![0],
-        alt: "Panoramica di Airflow del DAG giornaliero: sette esecuzioni di fila con entrambi i task in verde e nessun task fallito",
-        caption: "Il DAG giornaliero in Airflow. Gira ogni notte alle 02:00 dal 17 dicembre senza errori: prima il caricamento della giornata chiusa, poi dbt build.",
+        alt: "Redpanda Console con il topic vuelos_telemetria e milioni di messaggi, uno per aeromobile",
+        caption: "L'ingestione in Redpanda: ogni interrogazione all'API di OpenSky diventa un messaggio per aeromobile sul topic vuelos_telemetria, conservato per 7 giorni.",
       },
       {
         ...en.media!.screenshots![1],
-        alt: "Storico delle esecuzioni in Airflow: sette esecuzioni giornaliere pianificate, tutte riuscite",
-        caption: "Storico delle esecuzioni: un'esecuzione pianificata al giorno, tutte riuscite, con la durata di ciascuna.",
+        alt: "Bucket di Google Cloud Storage con il livello Bronze diviso in una cartella per data di ingestione",
+        caption: "Il data lake su Google Cloud Storage: Bronze tiene una cartella per giorno (ingestion_date=AAAA-MM-GG), così BigQuery legge solo i giorni che servono a una query.",
       },
       {
         ...en.media!.screenshots![2],
-        alt: "Risultati in BigQuery della tabella giornaliera di qualità dei dati, una riga al giorno",
-        caption: "La tabella giornaliera di qualità dei dati in BigQuery. Le giornate complete arrivano a 96 interrogazioni su 96 e circa 850.000 letture; i primi giorni di prova hanno una copertura bassa, quindi restano fuori dai confronti giornalieri.",
+        alt: "Lineage di dbt: la sorgente Bronze alimenta il modello Silver, che alimenta quattro modelli Gold",
+        caption: "Lineage di dbt: la sorgente Bronze alimenta un unico modello Silver, e tutte le tabelle Gold sono costruite a partire da Silver.",
       },
       {
         ...en.media!.screenshots![3],
-        alt: "Lineage di dbt: la sorgente Bronze alimenta il modello Silver, che alimenta quattro modelli Gold",
-        caption: "Lineage di dbt: la sorgente Bronze alimenta un unico modello Silver, e tutte le tabelle Gold sono costruite a partire da Silver.",
+        alt: "Risultati in BigQuery della tabella giornaliera di qualità dei dati, una riga al giorno",
+        caption: "La tabella giornaliera di qualità dei dati in BigQuery. Le giornate complete arrivano a 96 interrogazioni su 96 e circa 850.000 letture; i primi giorni di prova hanno una copertura bassa, quindi restano fuori dai confronti giornalieri.",
       },
       {
         ...en.media!.screenshots![4],
@@ -39,13 +39,13 @@ export const aviationPipelineIt: CaseStudy = {
       },
       {
         ...en.media!.screenshots![5],
-        alt: "Bucket di Google Cloud Storage con il livello Bronze diviso in una cartella per data di ingestione",
-        caption: "Il data lake su Google Cloud Storage: Bronze tiene una cartella per giorno (ingestion_date=AAAA-MM-GG), così BigQuery legge solo i giorni che servono a una query.",
+        alt: "Storico delle esecuzioni in Airflow: sette esecuzioni giornaliere pianificate, tutte riuscite",
+        caption: "Storico delle esecuzioni: un'esecuzione pianificata al giorno, tutte riuscite, con la durata di ciascuna.",
       },
       {
         ...en.media!.screenshots![6],
-        alt: "Redpanda Console con il topic vuelos_telemetria e milioni di messaggi, uno per aeromobile",
-        caption: "L'ingestione in Redpanda: ogni interrogazione all'API di OpenSky diventa un messaggio per aeromobile sul topic vuelos_telemetria, conservato per 7 giorni.",
+        alt: "Panoramica di Airflow del DAG giornaliero: sette esecuzioni di fila con entrambi i task in verde e nessun task fallito",
+        caption: "Il DAG giornaliero in Airflow. Gira ogni notte alle 02:00 dal 17 dicembre senza errori: prima il caricamento della giornata chiusa, poi dbt build.",
       },
     ],
   },

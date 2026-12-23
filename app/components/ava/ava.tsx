@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { localeFromPath, stripLocale, withLocale } from "../../lib/i18n";
 import { getDictionary } from "../../lib/dictionary";
+import { areaOrigin, modeFromHost } from "../../lib/site-hosts";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { Mic, MicOff, PhoneOff, X } from "lucide-react";
 import { AvatarEngine } from "./engine";
@@ -206,6 +207,15 @@ function AvaPanel() {
     () => ({
       show_area: async ({ area }: { area: "software" | "data" }) => {
         showWord(area === "data" ? "DATA" : "SOFTWARE");
+        // On lmps.dev (welcome page) the areas live on their own hosts: open data.lmps.dev or software.lmps.dev.
+        // It is a full page load, so wait a few seconds to let Ava finish her sentence.
+        if (modeFromHost(window.location.host) === "main") {
+          const url = `${areaOrigin(window.location.host, area)}${withLocale(langRef.current, "/")}`;
+          setTimeout(() => {
+            window.location.href = url;
+          }, 4000);
+          return `The ${area === "data" ? "data engineering" : "software and AI"} portfolio opens in a few seconds. The page reloads, so this conversation ends; the visitor can talk to you again there.`;
+        }
         if (pathRef.current === "/") {
           window.dispatchEvent(new CustomEvent("work-area", { detail: area }));
           const url = new URL(window.location.href);
@@ -362,10 +372,10 @@ function AvaPanel() {
     try {
       // WebSocket: the browser connects straight to ElevenLabs and sends its real Origin,
       // so the domain allowlist works. With WebRTC (LiveKit) the allowlist check failed.
-      // Tells Ava where she is: booking calls only on lmps.dev, never on upwork.lmps.dev
-      // (same host rule as app/lib/site-mode.ts), plus the visitor's time zone for the slots.
+      // Tells Ava where she is (main = welcome page of lmps.dev, data, software or upwork; see lib/site-hosts.ts):
+      // no call booking on upwork.lmps.dev. Plus the visitor's time zone for the slots.
       const dynamicVariables = {
-        site_mode: window.location.hostname.toLowerCase().startsWith("upwork.") ? "upwork" : "main",
+        site_mode: modeFromHost(window.location.hostname),
         visitor_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "unknown",
         // Ava answers in the language of the page (see the "Language" section of her prompt)
         page_language: langRef.current,
@@ -387,6 +397,21 @@ function AvaPanel() {
   };
 
   const stop = () => void conversation.endSession();
+
+  // "Talk with Ava" buttons elsewhere on the page (e.g. the welcome page) open the panel and start talking
+  const startRef = useRef(start);
+  useEffect(() => {
+    startRef.current = start;
+  });
+  useEffect(() => {
+    const onOpen = () => {
+      setOpen(true);
+      setOpened(true);
+      if (convRef.current.status === "disconnected") void startRef.current();
+    };
+    window.addEventListener("ava-open", onOpen);
+    return () => window.removeEventListener("ava-open", onOpen);
+  }, []);
 
   const status = connecting
     ? t.connecting
