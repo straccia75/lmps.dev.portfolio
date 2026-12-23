@@ -130,8 +130,14 @@ export default async function Home({ params, searchParams }: Props) {
       <Section
         id="contact"
         label={t.contactSection.label}
-        title={t.contactSection.title}
-        intro={mode === "upwork" ? t.contactSection.introUpwork : t.contactSection.intro}
+        title={
+          mode === "upwork"
+            ? t.contactSection.title
+            : area === "data"
+              ? t.contactSection.titleData
+              : t.contactSection.titleSoftware
+        }
+        intro={mode === "upwork" ? t.contactSection.introUpwork : t.contactSection.introJob}
       >
         <div className="reveal">
           <ContactActions />

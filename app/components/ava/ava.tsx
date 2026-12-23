@@ -7,55 +7,64 @@ import { getDictionary } from "../../lib/dictionary";
 import { modeFromHost } from "../../lib/site-hosts";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { Mic, MicOff, PhoneOff, X } from "lucide-react";
-import { AvatarEngine } from "./engine";
+import { AvatarEngine, type IconName } from "./engine";
 
 /*
   Ava: voice assistant of the portfolio (ElevenLabs agent).
   The agent calls client tools that run here, in the visitor's browser:
-  they navigate the site, change the shape of the avatar and send a stream
-  of particles to the section being shown.
+  they navigate the site, turn the avatar into an icon of what is being shown
+  and softly highlight that section of the page.
 */
 
 const AGENT_ID = "agent_7801m7zw4k5cfegs546m86g5m83b";
 const MAX_SESSION_MS = 5 * 60 * 1000; // keeps ElevenLabs credits under control
 
-// Keyword the particles write when Ava shows a section
-const SECTION_WORDS: Record<string, string> = {
-  "voice-gateway": "VOICE AI",
-  "simulation-engine": "VOICE AI",
-  "trial-funnel": "FUNNEL",
-  crm: "CRM",
-  billing: "STRIPE",
-  acquisition: "FUNNEL",
-  admin: "ADMIN",
-  "claude-connector": "CLAUDE",
-  certification: "EXAMS",
-  "content-engine": "CONTENT",
-  webgl: "WEBGL",
-  producer: "API",
-  bronze: "SPARK",
-  "lake-sync": "GCS",
-  orchestration: "AIRFLOW",
-  silver: "dbt",
-  gold: "BIGQUERY",
-  anomalies: "ANOMALIES",
-  "physics-tests": "TESTS",
-  "airport-check": "TESTS",
-  "daily-quality": "QUALITY",
-  "model-tests": "TESTS",
-  architecture: "SYSTEM",
-  decisions: "DECISIONS",
+// Icon the avatar draws when Ava shows a section
+const SECTION_ICONS: Record<string, IconName> = {
+  "voice-gateway": "voice",
+  "simulation-engine": "voice",
+  "trial-funnel": "funnel",
+  crm: "grid",
+  billing: "card",
+  acquisition: "funnel",
+  admin: "chart",
+  "claude-connector": "sparkle",
+  certification: "cap",
+  "content-engine": "doc",
+  webgl: "sparkle",
+  producer: "plane",
+  bronze: "bolt",
+  "lake-sync": "cloud",
+  orchestration: "flow",
+  silver: "layers",
+  gold: "database",
+  anomalies: "alert",
+  "physics-tests": "check",
+  "airport-check": "check",
+  "daily-quality": "check",
+  "model-tests": "check",
+  architecture: "flow",
+  decisions: "split",
 };
 
-const PROJECT_WORDS: Record<string, string> = {
-  prospeak: "PROSPEAK",
-  "aviation-pipeline": "PIPELINE",
+const PROJECT_ICONS: Record<string, IconName> = {
+  prospeak: "voice",
+  "aviation-pipeline": "plane",
 };
 
-const DEMOS: Record<string, { path: string; id: string; word: string; label: string }> = {
-  "voice-simulation": { path: "/work/prospeak", id: "in-action", word: "VOICE AI", label: "the ProSpeak voice simulation" },
-  "claude-connector": { path: "/work/prospeak", id: "demo-claude", word: "CLAUDE", label: "the Claude connector demo" },
+const DEMOS: Record<string, { path: string; id: string; icon: IconName; label: string }> = {
+  "voice-simulation": { path: "/work/prospeak", id: "in-action", icon: "voice", label: "the ProSpeak voice simulation" },
+  "claude-connector": { path: "/work/prospeak", id: "demo-claude", icon: "sparkle", label: "the Claude connector demo" },
 };
+
+// Soft highlight: a pulsing blue outline on the section Ava just opened (styles in globals.css)
+function highlight(el: Element | null) {
+  if (!el) return;
+  el.classList.remove("ava-highlight");
+  void (el as HTMLElement).offsetWidth; // restart the animation
+  el.classList.add("ava-highlight");
+  setTimeout(() => el.classList.remove("ava-highlight"), 3200);
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -139,7 +148,6 @@ function AvaPanel() {
   }, [pathname]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const overlayRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<AvatarEngine | null>(null);
   const sessionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -159,9 +167,9 @@ function AvaPanel() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!canvasRef.current || !overlayRef.current) return;
+    if (!canvasRef.current) return;
     try {
-      engineRef.current = new AvatarEngine(canvasRef.current, overlayRef.current);
+      engineRef.current = new AvatarEngine(canvasRef.current);
     } catch {
       engineRef.current = null;
     }
@@ -170,7 +178,7 @@ function AvaPanel() {
 
   /* ---------- helpers used by the tools ---------- */
 
-  const showWord = useCallback((w: string) => engineRef.current?.showWord(w), []);
+  const showIcon = useCallback((i: IconName) => engineRef.current?.showIcon(i), []);
 
   // Wait until the route has changed and the element exists
   const waitFor = useCallback(async (path: string, id: string | null) => {
@@ -194,8 +202,8 @@ function AvaPanel() {
       if (el instanceof HTMLDetailsElement) el.open = true;
       if (id) el.scrollIntoView({ behavior: "smooth", block: "start" });
       else window.scrollTo({ top: 0, behavior: "smooth" });
-      // let the scroll settle, then send the particles
-      setTimeout(() => engineRef.current?.flyTo(id ? el : document.querySelector("main") ?? el), 700);
+      // let the scroll settle, then highlight what was opened
+      setTimeout(() => highlight(id ? el : document.querySelector("main h1")?.closest("section, header") ?? null), 600);
       return el;
     },
     [router, waitFor],
@@ -206,7 +214,7 @@ function AvaPanel() {
   const rawTools = useMemo(
     () => ({
       show_area: async ({ area }: { area: "software" | "data" }) => {
-        showWord(area === "data" ? "DATA" : "SOFTWARE");
+        showIcon(area === "data" ? "database" : "code");
         // On lmps.dev the welcome page has no Work section: open the area portfolio on the same host
         // (/?area=data, same content as data.lmps.dev) with client navigation, so the conversation continues.
         const onWelcome =
@@ -221,7 +229,7 @@ function AvaPanel() {
           }
           if (!el) return "Could not open that portfolio.";
           window.scrollTo({ top: 0, behavior: "smooth" });
-          setTimeout(() => engineRef.current?.flyTo(document.querySelector("main") ?? el), 700);
+          setTimeout(() => highlight(el), 600);
           return `The ${area === "data" ? "data engineering" : "software and AI"} portfolio is now on screen. The conversation continues.`;
         }
         if (pathRef.current === "/") {
@@ -238,7 +246,7 @@ function AvaPanel() {
 
       open_case_study: async ({ project, section }: { project: string; section?: string }) => {
         const id = section && section !== "overview" ? section : null;
-        showWord((id && SECTION_WORDS[id]) || PROJECT_WORDS[project] || "WORK");
+        showIcon((id && SECTION_ICONS[id]) || PROJECT_ICONS[project] || "grid");
         const el = await goTo(`/work/${project}`, id);
         if (!el && id) {
           await goTo(`/work/${project}`, null);
@@ -250,7 +258,7 @@ function AvaPanel() {
       play_demo: async ({ demo }: { demo: string }) => {
         const d = DEMOS[demo];
         if (!d) return "That demo does not exist.";
-        showWord(d.word);
+        showIcon(d.icon);
         const el = await goTo(d.path, d.id);
         const video = el?.querySelector("video");
         if (!video) return `Opened ${d.label}, but the video was not found.`;
@@ -265,12 +273,12 @@ function AvaPanel() {
       },
 
       go_to_contact: async () => {
-        showWord("HELLO");
+        showIcon("chat");
         const el = await goTo("/", "contact");
         return el ? "The contact section is on screen." : "Could not open the contact section.";
       },
     }),
-    [goTo, showWord, router],
+    [goTo, showIcon, router],
   );
 
   const clientTools = useMemo(() => {
@@ -431,8 +439,6 @@ function AvaPanel() {
 
   return (
     <>
-      {/* Particles flying to the page */}
-      <canvas ref={overlayRef} aria-hidden className="pointer-events-none fixed inset-0 z-[55] h-full w-full" />
 
       <div
         className={`fixed bottom-4 right-4 z-50 transition-[width,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:bottom-6 sm:right-6 ${

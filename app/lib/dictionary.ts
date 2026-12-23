@@ -26,7 +26,7 @@ const en = {
     upwork: "Hire me on Upwork",
     whatsapp: "Message on WhatsApp",
     email: "Email",
-    whatsappText: "Hi Luigi, I visited lmps.dev and I would like to talk about a project.",
+    whatsappText: "Hi Luigi, I visited lmps.dev and I would like to talk about a position.",
   },
   hero: {
     kicker: "Luigi Straccia · Software, data & AI engineer",
@@ -42,15 +42,15 @@ const en = {
     titleB: "that teams can trust.",
     intro:
       "Ingestion, data lakes, orchestration and warehouse models, with data quality checked at every step. From a live API to tested tables in BigQuery.",
-    other: "Or tell me about your project",
+    other: "Or get in touch about a role",
   },
   heroSoftware: {
     kicker: "Luigi Straccia · Software & AI engineer",
     titleA: "I build business software",
     titleB: "and the AI that runs inside it.",
     intro:
-      "CRMs, sales funnels, Stripe billing and real-time voice AI, with custom MCP connectors that let Claude work directly with your business data. Designed around how the business works and built end to end.",
-    other: "Or tell me about your project",
+      "CRMs, sales funnels, Stripe billing and real-time voice AI, with custom MCP connectors that let Claude work directly with business data. Designed around how the business works and built end to end.",
+    other: "Or get in touch about a role",
   },
   chooser: {
     kicker: "Luigi Straccia · LMPS.dev",
@@ -163,6 +163,9 @@ const en = {
     intro: "Tell me how your business runs today and where it is losing time or sales.",
     introUpwork:
       "Tell me how your business runs today and where it is losing time or sales. Invite me to your job on Upwork and we can start there.",
+    titleData: "Hiring a data engineer?",
+    titleSoftware: "Hiring a software or AI engineer?",
+    introJob: "I am looking for a full-time position, working remotely. Write to me and we can set up a call.",
   },
   caseStudy: {
     caseStudy: "Case study",
@@ -230,7 +233,7 @@ const it: Dictionary = {
     upwork: "Assumimi su Upwork",
     whatsapp: "Scrivimi su WhatsApp",
     email: "Email",
-    whatsappText: "Ciao Luigi, ho visitato lmps.dev e vorrei parlarti di un progetto.",
+    whatsappText: "Ciao Luigi, ho visitato lmps.dev e vorrei parlarti di una posizione.",
   },
   hero: {
     kicker: "Luigi Straccia · Software, dati e IA",
@@ -246,15 +249,15 @@ const it: Dictionary = {
     titleB: "di cui un team si può fidare.",
     intro:
       "Ingestione, data lake, orchestrazione e modelli di data warehouse, con la qualità dei dati verificata a ogni passaggio. Da un'API con dati in tempo reale a tabelle testate in BigQuery.",
-    other: "Oppure raccontami il tuo progetto",
+    other: "Oppure contattami per una posizione",
   },
   heroSoftware: {
     kicker: "Luigi Straccia · Software & AI engineer",
     titleA: "Sviluppo software aziendale",
     titleB: "e l'IA che lavora al suo interno.",
     intro:
-      "CRM, funnel di vendita, pagamenti con Stripe e IA vocale in tempo reale, con connettori MCP personalizzati che permettono a Claude di lavorare direttamente con i dati della tua azienda. Progettati attorno a come funziona il business e sviluppati dall'inizio alla fine.",
-    other: "Oppure raccontami il tuo progetto",
+      "CRM, funnel di vendita, pagamenti con Stripe e IA vocale in tempo reale, con connettori MCP personalizzati che permettono a Claude di lavorare direttamente con i dati aziendali. Progettati attorno a come funziona il business e sviluppati dall'inizio alla fine.",
+    other: "Oppure contattami per una posizione",
   },
   chooser: {
     kicker: "Luigi Straccia · LMPS.dev",
@@ -367,6 +370,9 @@ const it: Dictionary = {
     intro: "Raccontami come funziona oggi la tua azienda e dove sta perdendo tempo o vendite.",
     introUpwork:
       "Raccontami come funziona oggi la tua azienda e dove sta perdendo tempo o vendite. Invitami al tuo progetto su Upwork e partiamo da lì.",
+    titleData: "Cerchi un data engineer?",
+    titleSoftware: "Cerchi un software o AI engineer?",
+    introJob: "Cerco una posizione full-time, da remoto. Scrivimi e fissiamo una chiamata.",
   },
   caseStudy: {
     caseStudy: "Caso di studio",
@@ -432,7 +438,7 @@ const es: Dictionary = {
     upwork: "Contrátame en Upwork",
     whatsapp: "Escríbeme por WhatsApp",
     email: "Email",
-    whatsappText: "Hola Luigi, visité lmps.dev y me gustaría hablar de un proyecto.",
+    whatsappText: "Hola Luigi, visité lmps.dev y me gustaría hablar de una posición.",
   },
   hero: {
     kicker: "Luigi Straccia · Software, datos e IA",
@@ -448,15 +454,15 @@ const es: Dictionary = {
     titleB: "en los que un equipo puede confiar.",
     intro:
       "Ingesta, data lakes, orquestación y modelos de data warehouse, con la calidad de los datos verificada en cada paso. De una API con datos en vivo a tablas probadas en BigQuery.",
-    other: "O cuéntame tu proyecto",
+    other: "O escríbeme por una posición",
   },
   heroSoftware: {
     kicker: "Luigi Straccia · Software & AI engineer",
     titleA: "Construyo software de negocio",
     titleB: "y la IA que trabaja dentro de él.",
     intro:
-      "CRMs, embudos de venta, cobros con Stripe e IA de voz en tiempo real, con conectores MCP a medida que permiten a Claude trabajar directamente con los datos de tu negocio. Diseñados según cómo funciona el negocio y construidos de principio a fin.",
-    other: "O cuéntame tu proyecto",
+      "CRMs, embudos de venta, cobros con Stripe e IA de voz en tiempo real, con conectores MCP a medida que permiten a Claude trabajar directamente con los datos del negocio. Diseñados según cómo funciona el negocio y construidos de principio a fin.",
+    other: "O escríbeme por una posición",
   },
   chooser: {
     kicker: "Luigi Straccia · LMPS.dev",
@@ -569,6 +575,9 @@ const es: Dictionary = {
     intro: "Cuéntame cómo funciona hoy tu negocio y dónde está perdiendo tiempo o ventas.",
     introUpwork:
       "Cuéntame cómo funciona hoy tu negocio y dónde está perdiendo tiempo o ventas. Invítame a tu proyecto en Upwork y empezamos por ahí.",
+    titleData: "¿Buscas un data engineer?",
+    titleSoftware: "¿Buscas un software o AI engineer?",
+    introJob: "Busco un puesto a tiempo completo, en remoto. Escríbeme y agendamos una llamada.",
   },
   caseStudy: {
     caseStudy: "Caso de estudio",

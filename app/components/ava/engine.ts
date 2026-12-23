@@ -1,26 +1,44 @@
 /*
   Ava's avatar: a cloud of particles drawn on a 2D canvas.
   - State shapes: sphere (idle / listening), ring (speaking), orbit (thinking).
-  - showWord() writes a keyword with the particles for a few seconds (STRIPE, CRM, dbt...).
+  - showIcon() draws a simple line icon with the particles for a few seconds
+    (database, card, cloud...), matching the section Ava is showing.
   - It reacts to the audio level of the conversation.
-  - flyTo() sends a stream of particles from the avatar to an element of the page,
-    drawn on a full-screen overlay canvas.
   No dependencies. Pauses when the tab is hidden.
 */
 
 export type AvatarState = "idle" | "listening" | "speaking" | "thinking";
 
 type Vec = { x: number; y: number; z: number };
-type Flyer = {
-  sx: number; sy: number; cx: number; cy: number; ex: number; ey: number;
-  start: number; dur: number; hue: number;
-  px: number; py: number;
-};
 
 const SKY = [56, 189, 248];
 const VIOLET = [167, 139, 250];
 
-type ShapeKey = "sphere" | "ring" | "orbit" | `word:${string}`;
+/* Line icons, SVG path data in a 24x24 box (stroked) */
+export const ICONS = {
+  database: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  layers: "M12 3 2 8l10 5 10-5z M2 12.5l10 5 10-5 M2 17l10 5 10-5",
+  code: "M8 6 2 12l6 6 M16 6l6 6-6 6 M14 3l-4 18",
+  voice: "M3 10v4 M7.5 6v12 M12 2.5v19 M16.5 6v12 M21 10v4",
+  funnel: "M3 4h18l-7 8.5V19l-4 2v-8.5z",
+  card: "M2.5 6h19v12h-19z M2.5 10h19 M6 14.5h5",
+  chat: "M4 4h16v12H9l-5 4z M8 9h8 M8 12h5",
+  cloud: "M7 19h10.5a4.5 4.5 0 0 0 .6-9A6.5 6.5 0 0 0 5.6 9.2 5 5 0 0 0 7 19z",
+  flow: "M3 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M9.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M8 6h8 M6.5 8l4.5 7.8 M17.5 8 13 15.8",
+  check: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M7.5 12.5l3 3 6-7",
+  chart: "M3 21h18 M6 21v-6 M11 21V5 M16 21V11 M21 21v-9",
+  alert: "M12 3 2 20.5h20z M12 10v5 M12 17.6v.4",
+  sparkle: "M12 2.5l2.3 7.2 7.2 2.3-7.2 2.3L12 21.5l-2.3-7.2L2.5 12l7.2-2.3z",
+  bolt: "M13.5 2 4 14h7l-1.5 8L19 10h-7z",
+  cap: "M1.5 9 12 4l10.5 5L12 14z M6 11.2V16c0 1.6 2.7 3.2 6 3.2s6-1.6 6-3.2v-4.8",
+  doc: "M6 2.5h8.5l4.5 4.5v14.5H6z M14 2.5V7h5 M9 12h7 M9 15.5h7 M9 19h4",
+  plane: "M21.5 2.5 10.5 13.5 M21.5 2.5l-7 19-4-8-8-4z",
+  split: "M12 21v-8 M12 13 5 5 M12 13l7-8 M5 5v4.5 M5 5h4.5 M19 5h-4.5 M19 5v4.5",
+  grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+} as const;
+export type IconName = keyof typeof ICONS;
+
+type ShapeKey = "sphere" | "ring" | "orbit" | `icon:${IconName}`;
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -68,54 +86,48 @@ function orbit(n: number): Vec[] {
   return pts;
 }
 
-// A word written with particles. Width is normalised to [-1, 1].
-function word(n: number, text: string): Vec[] {
-  if (typeof document === "undefined") return sphere(n);
-  const font = "bold 90px system-ui, -apple-system, sans-serif";
-  const probe = document.createElement("canvas").getContext("2d");
-  if (!probe) return sphere(n);
-  probe.font = font;
-  const w = Math.ceil(probe.measureText(text).width) + 20;
-  const h = 110;
+// A line icon drawn with particles, centred in [-1, 1].
+function icon(n: number, name: IconName): Vec[] {
+  if (typeof document === "undefined" || typeof Path2D === "undefined") return sphere(n);
+  const size = 200;
   const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
+  c.width = size;
+  c.height = size;
   const ctx = c.getContext("2d");
   if (!ctx) return sphere(n);
-  ctx.fillStyle = "#fff";
-  ctx.font = font;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, w / 2, h / 2 + 4);
-  const data = ctx.getImageData(0, 0, w, h).data;
+  const k = size / 28; // 24-unit icon with a small margin
+  ctx.setTransform(k, 0, 0, k, 2 * k, 2 * k);
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke(new Path2D(ICONS[name]));
+  const data = ctx.getImageData(0, 0, size, size).data;
   const filled: [number, number][] = [];
-  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (data[(y * w + x) * 4 + 3] > 128) filled.push([x, y]);
+  for (let y = 0; y < size; y += 2) for (let x = 0; x < size; x += 2) if (data[(y * size + x) * 4 + 3] > 128) filled.push([x, y]);
   if (!filled.length) return sphere(n);
   const pts: Vec[] = [];
   for (let i = 0; i < n; i++) {
     const [x, y] = filled[(Math.random() * filled.length) | 0];
-    pts.push({ x: (x / w - 0.5) * 2, y: ((y / h - 0.5) * 2 * h) / w, z: rand(-0.05, 0.05) });
+    pts.push({ x: (x / size - 0.5) * 2, y: (y / size - 0.5) * 2, z: rand(-0.05, 0.05) });
   }
   return pts;
 }
-
 
 /* ---------- engine ---------- */
 
 export class AvatarEngine {
   private ctx: CanvasRenderingContext2D;
-  private octx: CanvasRenderingContext2D;
   private n: number;
   private cur: Vec[];
   private shapes = new Map<ShapeKey, Vec[]>();
   private target: Vec[];
   private shape: ShapeKey = "sphere";
   private state: AvatarState = "idle";
-  private wordTimer: ReturnType<typeof setTimeout> | undefined;
+  private iconTimer: ReturnType<typeof setTimeout> | undefined;
   private angle = 0;
   private level = 0;
   private active = false;
-  private flyers: Flyer[] = [];
   private raf = 0;
   private w = 0;
   private h = 0;
@@ -123,14 +135,11 @@ export class AvatarEngine {
   private slow: boolean;
   private ro: ResizeObserver;
   private onVis = () => (document.hidden ? this.stop() : this.start());
-  private onResize = () => this.resizeOverlay();
 
-  constructor(private canvas: HTMLCanvasElement, private overlay: HTMLCanvasElement) {
+  constructor(private canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
-    const octx = overlay.getContext("2d");
-    if (!ctx || !octx) throw new Error("Canvas 2D not available");
+    if (!ctx) throw new Error("Canvas 2D not available");
     this.ctx = ctx;
-    this.octx = octx;
     this.slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.n = window.innerWidth < 640 ? 520 : 900;
     this.target = this.get("sphere");
@@ -139,8 +148,6 @@ export class AvatarEngine {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(canvas);
     this.resize();
-    this.resizeOverlay();
-    window.addEventListener("resize", this.onResize);
     document.addEventListener("visibilitychange", this.onVis);
     this.start();
   }
@@ -150,7 +157,7 @@ export class AvatarEngine {
     if (!pts) {
       if (key === "ring") pts = ring(this.n);
       else if (key === "orbit") pts = orbit(this.n);
-      else if (key.startsWith("word:")) pts = word(this.n, key.slice(5));
+      else if (key.startsWith("icon:")) pts = icon(this.n, key.slice(5) as IconName);
       else pts = sphere(this.n);
       this.shapes.set(key, pts);
     }
@@ -167,18 +174,18 @@ export class AvatarEngine {
     return this.state === "speaking" ? "ring" : this.state === "thinking" ? "orbit" : "sphere";
   }
 
-  /* idle / listening / speaking / thinking. A word on screen keeps priority. */
+  /* idle / listening / speaking / thinking. An icon on screen keeps priority. */
   setState(s: AvatarState) {
     this.state = s;
-    if (!this.wordTimer) this.apply(this.stateShape());
+    if (!this.iconTimer) this.apply(this.stateShape());
   }
 
-  /* Write a keyword with the particles, then go back to the state shape */
-  showWord(text: string, ms = 4500) {
-    clearTimeout(this.wordTimer);
-    this.apply(`word:${text}`);
-    this.wordTimer = setTimeout(() => {
-      this.wordTimer = undefined;
+  /* Draw an icon with the particles, then go back to the state shape */
+  showIcon(name: IconName, ms = 4500) {
+    clearTimeout(this.iconTimer);
+    this.apply(`icon:${name}`);
+    this.iconTimer = setTimeout(() => {
+      this.iconTimer = undefined;
       this.apply(this.stateShape());
     }, ms);
   }
@@ -193,38 +200,10 @@ export class AvatarEngine {
     this.active = v;
   }
 
-  /* Stream of particles from the avatar to an element of the page */
-  flyTo(el: Element) {
-    const from = this.canvas.getBoundingClientRect();
-    const to = el.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const top = Math.max(0, to.top);
-    const bottom = Math.min(vh, to.top + Math.min(to.height, 260));
-    if (bottom <= top) return;
-    const now = performance.now();
-    const count = this.slow ? 30 : 140;
-    for (let i = 0; i < count; i++) {
-      const sx = from.left + from.width / 2 + rand(-from.width / 4, from.width / 4);
-      const sy = from.top + from.height / 2 + rand(-from.height / 4, from.height / 4);
-      const ex = rand(to.left + 16, Math.max(to.left + 17, to.right - 16));
-      const ey = rand(top + 8, Math.max(top + 9, bottom - 8));
-      this.flyers.push({
-        sx, sy, ex, ey,
-        cx: (sx + ex) / 2 + rand(-160, 160),
-        cy: Math.min(sy, ey) - rand(80, 260),
-        start: now + rand(0, 450),
-        dur: rand(900, 1400),
-        hue: Math.random(),
-        px: sx, py: sy,
-      });
-    }
-  }
-
   destroy() {
-    clearTimeout(this.wordTimer);
+    clearTimeout(this.iconTimer);
     this.stop();
     this.ro.disconnect();
-    window.removeEventListener("resize", this.onResize);
     document.removeEventListener("visibilitychange", this.onVis);
   }
 
@@ -246,17 +225,9 @@ export class AvatarEngine {
     this.canvas.height = Math.max(1, Math.round(r.height * this.dpr));
   }
 
-  private resizeOverlay() {
-    const d = Math.min(window.devicePixelRatio || 1, 2);
-    this.overlay.width = Math.round(window.innerWidth * d);
-    this.overlay.height = Math.round(window.innerHeight * d);
-    this.octx.setTransform(d, 0, 0, d, 0, 0);
-  }
-
   private frame = (t: number) => {
     this.raf = requestAnimationFrame(this.frame);
     this.drawAvatar(t / 1000);
-    this.drawFlyers(t);
   };
 
   private drawAvatar(time: number) {
@@ -277,8 +248,8 @@ export class AvatarEngine {
     const cos = Math.cos(this.angle), sin = Math.sin(this.angle);
 
     const breathe = 1 + Math.sin(time * 1.6) * 0.025;
-    const isWord = this.shape.startsWith("word:");
-    const scale = Math.min(w, h) * (isWord ? 0.46 : this.shape === "sphere" ? 0.34 : 0.38) * breathe;
+    const isIcon = this.shape.startsWith("icon:");
+    const scale = Math.min(w, h) * (isIcon ? 0.4 : this.shape === "sphere" ? 0.34 : 0.38) * breathe;
     const cx = w / 2, cy = h / 2;
     const lvl = this.level;
     const morph = this.slow ? 0.04 : 0.075;
@@ -292,7 +263,7 @@ export class AvatarEngine {
       c.z += (tg.z - c.z) * morph;
 
       // audio: push particles outwards with a per-particle wobble
-      const wob = 1 + lvl * (isWord ? 0.04 : 0.18 + 0.22 * Math.sin(i * 12.9898 + time * 9));
+      const wob = 1 + lvl * (isIcon ? 0.04 : 0.18 + 0.22 * Math.sin(i * 12.9898 + time * 9));
       const x = c.x * wob, y = c.y * wob, z = c.z * wob;
 
       const rx = x * cos - z * sin;
@@ -311,38 +282,5 @@ export class AvatarEngine {
       ctx.fillRect(px - s / 2, py - s / 2, s, s);
     }
     ctx.globalCompositeOperation = "source-over";
-  }
-
-  private drawFlyers(now: number) {
-    const o = this.octx;
-    o.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    if (!this.flyers.length) return;
-    o.globalCompositeOperation = "lighter";
-    o.lineCap = "round";
-    this.flyers = this.flyers.filter((f) => {
-      const p = (now - f.start) / f.dur;
-      if (p < 0) return true;
-      if (p > 1.25) return false;
-      const e = p >= 1 ? 1 : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      const u = 1 - e;
-      const x = u * u * f.sx + 2 * u * e * f.cx + e * e * f.ex;
-      const y = u * u * f.sy + 2 * u * e * f.cy + e * e * f.ey;
-      const alpha = p > 1 ? Math.max(0, 1 - (p - 1) * 4) : Math.min(1, p * 4);
-      const r = SKY[0] + (VIOLET[0] - SKY[0]) * f.hue;
-      const g = SKY[1] + (VIOLET[1] - SKY[1]) * f.hue;
-      const b = SKY[2] + (VIOLET[2] - SKY[2]) * f.hue;
-      o.strokeStyle = `rgba(${r | 0},${g | 0},${b | 0},${(alpha * 0.55).toFixed(3)})`;
-      o.lineWidth = 1.6;
-      o.beginPath();
-      o.moveTo(f.px, f.py);
-      o.lineTo(x, y);
-      o.stroke();
-      o.fillStyle = `rgba(224,242,254,${(alpha * 0.9).toFixed(3)})`;
-      o.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
-      f.px = x;
-      f.py = y;
-      return true;
-    });
-    o.globalCompositeOperation = "source-over";
   }
 }
