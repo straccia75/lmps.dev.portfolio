@@ -64,7 +64,7 @@ export default async function Home({ params }: Props) {
         </div>
 
         <div style={delay(500)} className="enter mx-auto hidden w-full max-w-[560px] sm:block">
-          <HeroShowcase first={area} />
+          <HeroShowcase area={area} />
         </div>
       </section>
 
